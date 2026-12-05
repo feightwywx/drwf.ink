@@ -23,11 +23,12 @@ const { title, coverTheme, outline } = Astro.props;
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>{title ? `${title} · drwf.ink` : ".direwolf"}</title>
-    <ClientRouter fallback="swap" />
+    <ClientRouter fallback="animate" />
   </head>
   <body>
+    <md-linear-progress class="route-progress" indeterminate hidden aria-label="正在加载页面"></md-linear-progress>
     <Navigation outline={outline} />
-    <div class="site" data-site-page>
+    <div class="site" data-site-page transition:animate="fade" transition:name="site-page">
       <main><slot /></main>
       <footer class="container site-footer">
         <p>Copyright © .direwolf 2024.</p>
@@ -39,3 +40,26 @@ const { title, coverTheme, outline } = Astro.props;
     </div>
   </body>
 </html>
+
+<script>
+  import "@material/web/progress/linear-progress.js";
+
+  const progress = document.querySelector<HTMLElement>(".route-progress")!;
+  document.addEventListener("astro:before-preparation", (event) => {
+    const load = event.loader;
+    event.loader = async () => {
+      const timer = window.setTimeout(() => { progress.hidden = false; }, 120);
+      const hide = () => {
+        clearTimeout(timer);
+        progress.hidden = true;
+      };
+      event.signal.addEventListener("abort", hide, { once: true });
+      try {
+        await load();
+      } finally {
+        event.signal.removeEventListener("abort", hide);
+        if (!event.signal.aborted) hide();
+      }
+    };
+  });
+</script>

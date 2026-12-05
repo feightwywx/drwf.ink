@@ -3,9 +3,10 @@ import type { MarkdownHeading } from "astro";
 
 interface Props {
   headings: MarkdownHeading[];
+  inDrawer?: boolean;
 }
 
-const { headings } = Astro.props;
+const { headings, inDrawer } = Astro.props;
 const firstLevel = Math.min(...headings.map(({ depth }) => depth));
 ---
 
@@ -13,7 +14,12 @@ const firstLevel = Math.min(...headings.map(({ depth }) => depth));
   <p aria-hidden="true">文章大纲</p>
   <ul>
     {headings.map(({ depth, slug, text }) => (
-      <li style={{ "--outline-depth": depth - firstLevel }}><a href={`#${encodeURIComponent(slug)}`}>{text}</a></li>
+      <li style={{ "--outline-depth": depth - firstLevel }}>
+        <a href={`#${encodeURIComponent(slug)}`}>
+          {text}
+          {inDrawer && <md-ripple class="interaction-ripple"></md-ripple>}
+        </a>
+      </li>
     ))}
   </ul>
 </nav>

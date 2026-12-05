@@ -1,0 +1,23 @@
+---
+import type { GetStaticPaths, InferGetStaticPropsType } from "astro";
+import SiteLayout from "../../layouts/SiteLayout.astro";
+import Headline from "../../components/Headline.astro";
+import BlogList from "../../components/BlogList.astro";
+import { groupPosts } from "../../blog/archives";
+import { getBlogPages } from "../../blog/pagination";
+import { getPostPreviews } from "../../blog/posts";
+
+export const getStaticPaths = (async () => {
+  const posts = await getPostPreviews();
+  const categories = groupPosts(posts, "category");
+  return getBlogPages(posts).map(({ params, props }) => ({ params, props: { ...props, categories } }));
+}) satisfies GetStaticPaths;
+
+type Props = InferGetStaticPropsType<typeof getStaticPaths>;
+const { currentPage } = Astro.props;
+---
+
+<SiteLayout title={currentPage === 1 ? "Blogs" : `Blogs · 第 ${currentPage} 页`}>
+  <Headline title="Blogs" variant="listing" />
+  <BlogList {...Astro.props} base="/blog" />
+</SiteLayout>

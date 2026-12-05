@@ -26,18 +26,19 @@ To refresh it, check out the desired commit of the fork in a separate clone and 
 
 ### Feature
 
-- [ ] 文章列表的分页器（设计稿+实现）
+- [x] 文章列表的分页器（设计稿+实现）
 - [ ] 评论区设计稿（低优先级，需敲定细节）
 
-### Animation
+### Animation & Design
 
-- [ ] 页面切换过程顶部浮动不定进度加载条（不影响页面布局）
-- [ ] FAB从右边进入和离开屏幕的动画
-- [ ] Rail上GitHub filled按钮的hover、press高度变化和涟漪
-- [ ] Rail胶囊切换激活状态的动画（底色胶囊横向展开）
-- [ ] elevated card的高度变化和涟漪
-- [ ] 带背景图的elevated card的hover效果遗漏了
-- [ ] tag切换颜色变化的渐变和点按涟漪
-- [ ] 页面切换过程整体渐变
-- [ ] drawer列表项的点按涟漪
+- [x] 文章详情页的category/tag条背景需要用surfaceContainerHighest（filledCard配色方案）
+- [x] 页面切换过程顶部浮动不定进度加载条（不影响页面布局）
+- [x] FAB从右边进入和离开屏幕的动画
+- [x] Rail上GitHub filled按钮的hover、press高度变化和涟漪
+- [x] Rail胶囊切换激活状态的动画（底色胶囊横向展开）
+- [x] elevated card的高度变化和涟漪
+- [x] 带背景图的elevated card的hover效果遗漏了
+- [x] tag切换颜色变化的渐变和点按涟漪
+- [x] 页面切换过程整体渐变
+- [x] drawer列表项的点按涟漪
 - [ ] header card连续性（低优先级，需敲定细节）

@@ -1,0 +1,41 @@
+---
+import { pageHref } from "../blog/pagination";
+import Icon from "./Icon.astro";
+
+interface Props {
+  base: string;
+  currentPage: number;
+  totalPages: number;
+}
+
+const { base, currentPage, totalPages } = Astro.props;
+const items = [
+  { page: currentPage - 1, label: "上一页", arrow: "prev" },
+  ...Array.from({ length: totalPages }, (_, index) => ({ page: index + 1, label: `第 ${index + 1} 页`, arrow: undefined })),
+  { page: currentPage + 1, label: "下一页", arrow: "next" },
+];
+---
+
+<nav class="blog-pagination" aria-label="文章分页">
+  {items.map(({ page, label, arrow }) => {
+    const current = page === currentPage;
+    const disabled = page < 1 || page > totalPages;
+    const Control = disabled ? "button" : current ? "span" : "a";
+    return (
+      <Control
+        class:list={["pagination-item", arrow && "pagination-arrow"]}
+        href={disabled || current ? undefined : pageHref(base, page)}
+        rel={disabled ? undefined : arrow}
+        type={disabled ? "button" : undefined}
+        disabled={disabled || undefined}
+        aria-label={label}
+        aria-current={current ? "page" : undefined}
+      >
+        <span class="pagination-item-face">
+          {arrow ? <Icon name="arrowBack" class={arrow === "next" ? "pagination-next-icon" : undefined} /> : page}
+        </span>
+        {!current && !disabled && <md-ripple class="interaction-ripple"></md-ripple>}
+      </Control>
+    );
+  })}
+</nav>

@@ -20,6 +20,7 @@ const links = [
   <nav class="navigation-rail" aria-label="站点导航">
     <a class="repository-link" href="https://github.com/feightwywx/drwf.ink" aria-label="GitHub 源代码">
       <Icon name="github" size={21} />
+      <md-ripple class="interaction-ripple"></md-ripple>
     </a>
     {links.map(({ id, label, href, icon, outline }) => (
       <a href={href} data-site-link={id} aria-current={id === current ? "page" : undefined}>
@@ -61,15 +62,16 @@ const links = [
           <Icon name={icon} class="nav-icon-active" />
           <Icon name={outline} class="nav-icon-inactive" />
           {label}
+          <md-ripple class="interaction-ripple"></md-ripple>
         </a>
       ))}
     </nav>
     <div data-drawer-outline>
-      {outline?.length ? <ArticleOutline headings={outline} /> : null}
+      {outline?.length ? <ArticleOutline headings={outline} inDrawer /> : null}
     </div>
   </dialog>
 
-  <div class="back-to-top" hidden>
+  <div class="back-to-top" inert>
     <md-fab variant="primary" aria-label="回到顶部">
       <Icon name="arrowUp" iconSlot="icon" />
     </md-fab>
@@ -121,7 +123,7 @@ const links = [
         this.frame = 0;
         const scrolled = window.scrollY > 0;
         const blog = this.dataset.siteSection === "blog";
-        fab.hidden = !blog || !scrolled;
+        fab.inert = !blog || !scrolled;
         appBar.classList.toggle("mobile-app-bar--scrolled", blog && scrolled);
         this.updateOutline(scrolled);
       };

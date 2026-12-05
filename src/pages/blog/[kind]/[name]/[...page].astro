@@ -1,0 +1,45 @@
+---
+import type { GetStaticPaths, InferGetStaticPropsType } from "astro";
+import SiteLayout from "../../../../layouts/SiteLayout.astro";
+import Headline from "../../../../components/Headline.astro";
+import BlogList from "../../../../components/BlogList.astro";
+import Icon from "../../../../components/Icon.astro";
+import { archiveHref, archiveSegment, groupPosts, type ArchiveKind } from "../../../../blog/archives";
+import { getBlogPages } from "../../../../blog/pagination";
+import { getPostPreviews } from "../../../../blog/posts";
+
+export const getStaticPaths = (async () => {
+  const allPosts = await getPostPreviews();
+  const categories = groupPosts(allPosts, "category");
+  const kinds: ArchiveKind[] = ["category", "tag"];
+  return kinds.flatMap((kind) => {
+    const groups = kind === "category" ? categories : groupPosts(allPosts, kind);
+    return Array.from(groups).flatMap(([name, posts]) => getBlogPages(posts).map(({ params, props }) => ({
+      params: { ...params, kind, name: archiveSegment(name) },
+      props: { ...props, kind, name, count: posts.length, categories: kind === "category" ? categories : undefined },
+    })));
+  });
+}) satisfies GetStaticPaths;
+
+type Props = InferGetStaticPropsType<typeof getStaticPaths>;
+const { kind, name, count, categories, posts, currentPage, totalPages } = Astro.props;
+---
+
+<SiteLayout title={currentPage === 1 ? name : `${name} · 第 ${currentPage} 页`}>
+  <div class="archive-heading">
+    <a class="archive-back" href="/blog" aria-label="返回全部文章">
+      <span class="icon-button"><Icon name="arrowBack" /></span>
+      <span>{categories ? "分类" : "标签"}</span>
+    </a>
+    <Headline title={name} subtitle={`${count} 篇文章`} variant="archive" />
+  </div>
+  <BlogList
+    base={archiveHref(kind, name)}
+    posts={posts}
+    currentPage={currentPage}
+    totalPages={totalPages}
+    categories={categories}
+    selectedCategory={kind === "category" ? name : undefined}
+    selectedTag={kind === "tag" ? name : undefined}
+  />
+</SiteLayout>
