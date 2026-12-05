@@ -1,0 +1,17 @@
+---
+interface Props {
+  title: string;
+  subtitle?: string;
+  variant?: "home" | "listing" | "archive" | "article";
+  cover?: string;
+}
+
+const { title, subtitle, variant, cover } = Astro.props;
+---
+
+<header class:list={["headline", variant && `headline--${variant}`, cover && "headline--covered"]}>
+  {cover && <img class="cover-image" src={cover} alt="" fetchpriority="high" />}
+  <h1>{title}</h1>
+  {subtitle && <p>{subtitle}</p>}
+  <slot />
+</header>

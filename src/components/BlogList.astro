@@ -1,0 +1,51 @@
+---
+import type { PostPreview } from "../blog/posts";
+import { archiveHref } from "../blog/archives";
+import Tags from "./Tags.astro";
+import ArticleControls from "./ArticleControls.astro";
+
+interface Props {
+  posts: PostPreview[];
+  categories?: Map<string, PostPreview[]>;
+  selectedCategory?: string;
+}
+
+const { posts, categories, selectedCategory } = Astro.props;
+const categoryLinks = categories && [
+  { name: "全部", href: "/blog", count: Array.from(categories.values()).reduce((total, group) => total + group.length, 0), current: selectedCategory === undefined },
+  ...Array.from(categories, ([name, group]) => ({
+    name,
+    href: archiveHref("category", name),
+    count: group.length,
+    current: name === selectedCategory,
+  })),
+];
+---
+
+<div class="container blog-list">
+  {categoryLinks && (
+    <nav class="category-nav" aria-label="分类">
+      <span aria-hidden="true">分类</span>
+      {categoryLinks.map(({ name, href, count, current }) => (
+        <a class="archive-chip" href={href} aria-current={current ? "page" : undefined}>{name} {count}</a>
+      ))}
+    </nav>
+  )}
+
+  {posts.map(({ id, title, created, preview, category, tags, cover }) => (
+    <article class:list={["blog-card", cover && "blog-card--cover"]}>
+      {cover && <img class="cover-image" src={cover} alt="" loading="lazy" decoding="async" />}
+      <div class="blog-card-content">
+        <h2><a class="blog-card-link" href={`/blog/${id}`}>{title}</a></h2>
+        <div class="blog-card-meta">
+          <time datetime={created.replace(" ", "T")}>{created.slice(0, 10)}</time>
+          <span aria-hidden="true">·</span>
+          <a href={archiveHref("category", category)}>{category}</a>
+        </div>
+        {preview && <div class="markdown excerpt" set:html={preview} />}
+      </div>
+      {tags.length > 0 && <div class="blog-card-tags"><Tags tags={tags} /></div>}
+    </article>
+  ))}
+</div>
+<ArticleControls />

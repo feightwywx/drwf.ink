@@ -1,34 +1,43 @@
-This is a [Next.js](https://nextjs.org/) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
+# drwf.ink
 
-## Getting Started
+The personal site and Markdown blog of .direwolf. Astro builds the static pages in `dist/`.
 
-First, run the development server:
+## Development
 
-```bash
-npm run dev
-# or
-yarn dev
+Use Node.js 22.12 or newer and Yarn 4.5.1.
+
+```sh
+corepack yarn install --immutable
+corepack yarn dev
+corepack yarn check
+corepack yarn build
+corepack yarn start
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+The files in `blog/` keep their numeric URLs, such as `/blog/39`. The first `<!-- more -->` marker in a post ends its list preview.
 
-You can start editing the page by modifying `pages/index.tsx`. The page auto-updates as you edit the file.
+## Material Web
 
-[API routes](https://nextjs.org/docs/api-routes/introduction) can be accessed on [http://localhost:3000/api/hello](http://localhost:3000/api/hello). This endpoint can be edited in `pages/api/hello.ts`.
+The site uses the `feightwywx/material-web` fork. `vendor/material-web-7513f667.tgz` is an npm package built from [commit 7513f667](https://github.com/feightwywx/material-web/commit/7513f667486a2d37e089779d10ada87f6516e1ec).
 
-The `pages/api` directory is mapped to `/api/*`. Files in this directory are treated as [API routes](https://nextjs.org/docs/api-routes/introduction) instead of React pages.
+To refresh it, check out the desired commit of the fork in a separate clone and run `npm ci`, `npm run build`, and `npm pack` in a POSIX environment. Copy the archive into `vendor/` with the new commit in its filename, update the `@material/web` path in `package.json`, and run `corepack yarn install` to update `yarn.lock`.
 
-## Learn More
+## TODOs
 
-To learn more about Next.js, take a look at the following resources:
+### Feature
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+- [ ] 文章列表的分页器（设计稿+实现）
+- [ ] 评论区设计稿（低优先级，需敲定细节）
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js/) - your feedback and contributions are welcome!
+### Animation
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/deployment) for more details.
+- [ ] 页面切换过程顶部浮动不定进度加载条（不影响页面布局）
+- [ ] FAB从右边进入和离开屏幕的动画
+- [ ] Rail上GitHub filled按钮的hover、press高度变化和涟漪
+- [ ] Rail胶囊切换激活状态的动画（底色胶囊横向展开）
+- [ ] elevated card的高度变化和涟漪
+- [ ] 带背景图的elevated card的hover效果遗漏了
+- [ ] tag切换颜色变化的渐变和点按涟漪
+- [ ] 页面切换过程整体渐变
+- [ ] drawer列表项的点按涟漪
+- [ ] header card连续性（低优先级，需敲定细节）

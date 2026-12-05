@@ -1,0 +1,14 @@
+---
+import SiteLayout from "../../layouts/SiteLayout.astro";
+import Headline from "../../components/Headline.astro";
+import BlogList from "../../components/BlogList.astro";
+import { groupPosts } from "../../blog/archives";
+import { getPostPreviews } from "../../blog/posts";
+
+const posts = await getPostPreviews();
+---
+
+<SiteLayout title="Blogs">
+  <Headline title="Blogs" variant="listing" />
+  <BlogList posts={posts} categories={groupPosts(posts, "category")} />
+</SiteLayout>

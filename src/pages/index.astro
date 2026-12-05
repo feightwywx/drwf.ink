@@ -1,0 +1,85 @@
+---
+import SiteLayout from "../layouts/SiteLayout.astro";
+import Headline from "../components/Headline.astro";
+import Icon from "../components/Icon.astro";
+
+const aboutLinks = [
+  { label: "feightwywx", href: "https://github.com/feightwywx", icon: "github" },
+  { label: "@0x00F8", href: "https://twitter.com/0x00F8", icon: "twitter" },
+  { label: "@drwf.ink", href: "https://bsky.app/profile/drwf.ink", icon: "bluesky" },
+  { label: "点儿恐狼", href: "https://space.bilibili.com/2095080", icon: "bilibili" },
+  { label: ".direwolf", href: "https://www.pixiv.net/users/18633958", icon: "pixiv" },
+  { label: "canis@direcore.xyz", href: "mailto:canis@direcore.xyz", icon: "mail" },
+] as const;
+
+const projects = [
+  {
+    name: "arcaea.icu",
+    description: "Arcaea 自制谱面、AFF 工具箱和 Python 谱面解析库。",
+    href: "https://arcaea.icu",
+  },
+  {
+    name: "mui-m3-theme",
+    description: "基于 Material Design 3 的 MUI 组件和主题工具。",
+    href: "https://github.com/feightwywx/mui-m3-theme",
+  },
+  {
+    name: "homework-mis",
+    description: "一个基于Next.js的作业管理系统，包含教师端和学生端。",
+    href: "https://github.com/feightwywx/homework-mis",
+  },
+];
+---
+
+<SiteLayout>
+  <Headline title="drwf.ink" subtitle="絶滅生物が残したインクの跡" variant="home" />
+  <div class="container home-content">
+    <section class="about">
+      <h2 class="section-heading">About</h2>
+      <div class="profile">
+        <div>
+          <h3>.direwolf</h3>
+          <p>alias as feightwywx / 0x00F8</p>
+        </div>
+        <img class="avatar" src="/avatar.png" alt="avatar" width="64" height="64" />
+      </div>
+      <p>IMIS专业。Web开发学习中。<br />敲码 / 绘画 / 摄影<br />音游 / 任天堂 / 毛毛爱好者</p>
+      <div class="social-links">
+        {aboutLinks.map(({ label, href, icon }) => (
+          <md-outlined-button href={href}>
+            <Icon name={icon} size={20} iconSlot="icon" />
+            {label}
+          </md-outlined-button>
+        ))}
+      </div>
+    </section>
+
+    <section class="projects">
+      <div class="projects-heading">
+        <h2 class="section-heading">Projects</h2>
+        <h3>个人项目</h3>
+      </div>
+      <div class="project-grid">
+        {projects.map(({ name, description, href }) => (
+          <article class="project-card">
+            <div class="project-copy">
+              <h3>{name}</h3>
+              <p>{description}</p>
+            </div>
+            <div class="project-actions">
+              <md-filled-tonal-button href={href} trailing-icon aria-label={"了解更多 " + name}>
+                了解更多
+                <Icon name="launch" size={20} iconSlot="icon" />
+              </md-filled-tonal-button>
+            </div>
+          </article>
+        ))}
+      </div>
+    </section>
+  </div>
+</SiteLayout>
+
+<script>
+  import "@material/web/button/outlined-button.js";
+  import "@material/web/button/filled-tonal-button.js";
+</script>

@@ -1,0 +1,19 @@
+---
+import type { MarkdownHeading } from "astro";
+
+interface Props {
+  headings: MarkdownHeading[];
+}
+
+const { headings } = Astro.props;
+const firstLevel = Math.min(...headings.map(({ depth }) => depth));
+---
+
+<nav class="article-outline" aria-label="文章大纲">
+  <p aria-hidden="true">文章大纲</p>
+  <ul>
+    {headings.map(({ depth, slug, text }) => (
+      <li style={{ "--outline-depth": depth - firstLevel }}><a href={`#${encodeURIComponent(slug)}`}>{text}</a></li>
+    ))}
+  </ul>
+</nav>

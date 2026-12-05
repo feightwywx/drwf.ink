@@ -1,0 +1,75 @@
+import type { AstroMarkdownOptions } from "@astrojs/markdown-remark";
+import type { Element, ElementContent, Properties, Root } from "hast";
+import rehypeRaw from "rehype-raw";
+import rehypeSlug from "rehype-slug";
+
+function element(tagName: string, properties: Properties = {}, children: ElementContent[] = []): Element {
+  return { type: "element", tagName, properties, children };
+}
+
+function text(value: string): ElementContent {
+  return { type: "text", value };
+}
+
+function previewImage(image: Element) {
+  const { src, alt } = image.properties;
+  if (typeof src !== "string") return image;
+  const figure = element("figure", {}, [element("a", { href: src }, [image])]);
+  if (typeof alt === "string" && alt) {
+    figure.children.push(element("figcaption", {}, [text(alt)]));
+  }
+  return element("image-preview", {}, [figure]);
+}
+
+function copyButton() {
+  const svg = element("svg", { width: 20, height: 20, viewBox: "0 0 24 24", fill: "currentColor", ariaHidden: "true" }, [
+    element("path", {
+      d: "M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z",
+    }),
+  ]);
+  return element("button", { type: "button", className: ["copy-code"], title: "复制代码", ariaLabel: "复制代码", hidden: true }, [svg]);
+}
+
+function rehypeArticle() {
+  function decorate(parent: Root | Element) {
+    parent.children = parent.children.map((node) => {
+      if (node.type !== "element") return node;
+
+      if (/^h[1-6]$/.test(node.tagName) && typeof node.properties.id === "string") {
+        node.children.unshift(element("a", {
+          className: ["heading-anchor"],
+          href: "#" + encodeURIComponent(node.properties.id),
+          ariaLabel: "跳转到此标题",
+        }, [text("#")]));
+      }
+
+      const [first] = node.children;
+      if (node.tagName === "p" && node.children.length === 1 && first?.type === "element" && first.tagName === "img") {
+        return previewImage(first);
+      }
+
+      if (node.tagName === "pre" && first?.type === "element" && first.tagName === "code") {
+        return element("code-block", {}, [
+          copyButton(),
+          element("span", { className: ["visually-hidden"], role: "status" }),
+          node,
+        ]);
+      }
+
+      decorate(node);
+      return node;
+    }) as typeof parent.children;
+  }
+
+  return decorate;
+}
+
+export const markdownOptions = {
+  smartypants: false,
+  rehypePlugins: [rehypeRaw, rehypeSlug, rehypeArticle],
+  shikiConfig: {
+    themes: { light: "one-light", dark: "one-dark-pro" },
+    defaultColor: false,
+    langAlias: { commandline: "shellscript", C: "c" },
+  },
+} satisfies AstroMarkdownOptions;

@@ -1,0 +1,15 @@
+---
+import { archiveHref } from "../blog/archives";
+
+interface Props {
+  tags: string[];
+}
+
+const { tags } = Astro.props;
+---
+
+{tags.length > 0 && (
+  <ul class="tags" aria-label="标签" role="list">
+    {tags.map((tag) => <li><a class="archive-chip" href={archiveHref("tag", tag)}>{tag}</a></li>)}
+  </ul>
+)}

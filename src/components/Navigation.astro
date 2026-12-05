@@ -1,0 +1,224 @@
+---
+import type { MarkdownHeading } from "astro";
+import ArticleOutline from "./ArticleOutline.astro";
+import Icon from "./Icon.astro";
+
+interface Props {
+  outline?: MarkdownHeading[];
+}
+
+const { outline } = Astro.props;
+const path = Astro.url.pathname;
+const current = path === "/blog" || path.startsWith("/blog/") ? "blog" : "home";
+const links = [
+  { id: "home", label: "首页", href: "/", icon: "home", outline: "homeOutline" },
+  { id: "blog", label: "Blog", href: "/blog", icon: "book", outline: "bookOutline" },
+] as const;
+---
+
+<site-navigation data-site-section={current}>
+  <nav class="navigation-rail" aria-label="站点导航">
+    <a class="repository-link" href="https://github.com/feightwywx/drwf.ink" aria-label="GitHub 源代码">
+      <Icon name="github" size={21} />
+    </a>
+    {links.map(({ id, label, href, icon, outline }) => (
+      <a href={href} data-site-link={id} aria-current={id === current ? "page" : undefined}>
+        <span class="rail-indicator">
+          <Icon name={icon} class="nav-icon-active" />
+          <Icon name={outline} class="nav-icon-inactive" />
+        </span>
+        <span>{label}</span>
+      </a>
+    ))}
+  </nav>
+
+  <header class="mobile-app-bar">
+    <button
+      class="icon-button drawer-icon-button"
+      type="button"
+      aria-label="打开导航"
+      aria-controls="mobile-navigation"
+      aria-expanded="false"
+      data-open-navigation
+    >
+      <Icon name="menu" />
+      <md-ripple></md-ripple>
+    </button>
+    <span>drwf.ink</span>
+  </header>
+  <dialog id="mobile-navigation" class="navigation-drawer" aria-label="站点导航">
+    <div class="drawer-toolbar">
+      <form method="dialog">
+        <button class="icon-button drawer-icon-button" type="submit" aria-label="关闭导航" autofocus>
+          <Icon name="menuOpen" />
+          <md-ripple></md-ripple>
+        </button>
+      </form>
+    </div>
+    <nav class="drawer-links" aria-label="移动端导航">
+      {links.map(({ id, label, href, icon, outline }) => (
+        <a href={href} data-site-link={id} aria-current={id === current ? "page" : undefined}>
+          <Icon name={icon} class="nav-icon-active" />
+          <Icon name={outline} class="nav-icon-inactive" />
+          {label}
+        </a>
+      ))}
+    </nav>
+    <div data-drawer-outline>
+      {outline?.length ? <ArticleOutline headings={outline} /> : null}
+    </div>
+  </dialog>
+
+  <div class="back-to-top" hidden>
+    <md-fab variant="primary" aria-label="回到顶部">
+      <Icon name="arrowUp" iconSlot="icon" />
+    </md-fab>
+  </div>
+</site-navigation>
+
+<script>
+  import { swapFunctions } from "astro:transitions/client";
+  import "@material/web/fab/fab.js";
+  import "@material/web/ripple/ripple.js";
+
+  interface Section {
+    heading: HTMLElement;
+    links: HTMLAnchorElement[];
+  }
+
+  class SiteNavigation extends HTMLElement {
+    private listeners?: AbortController;
+    private frame = 0;
+    private sections: Section[] = [];
+    private activeSection?: Section;
+
+    connectedCallback() {
+      const drawer = this.querySelector("dialog");
+      const opener = this.querySelector<HTMLButtonElement>("[data-open-navigation]");
+      const appBar = this.querySelector(".mobile-app-bar");
+      const fab = this.querySelector<HTMLElement>(".back-to-top");
+      const button = fab?.querySelector("md-fab");
+      if (!drawer || !opener || !appBar || !fab || !button) return;
+
+      this.listeners = new AbortController();
+      const { signal } = this.listeners;
+
+      opener.addEventListener("click", () => {
+        drawer.showModal();
+        opener.setAttribute("aria-expanded", "true");
+      }, { signal });
+      drawer.addEventListener("close", () => opener.setAttribute("aria-expanded", String(drawer.open)), { signal });
+      drawer.addEventListener("click", (event) => {
+        const backdrop = event.target === drawer && event.clientX >= drawer.getBoundingClientRect().right;
+        const navigationLink = event.target instanceof Element && event.target.closest("nav a");
+        if (backdrop || navigationLink) drawer.close();
+      }, { signal });
+      matchMedia("(min-width: 900px)").addEventListener("change", ({ matches }) => {
+        if (matches && drawer.open) drawer.close();
+      }, { signal });
+
+      const updateScroll = () => {
+        this.frame = 0;
+        const scrolled = window.scrollY > 0;
+        const blog = this.dataset.siteSection === "blog";
+        fab.hidden = !blog || !scrolled;
+        appBar.classList.toggle("mobile-app-bar--scrolled", blog && scrolled);
+        this.updateOutline(scrolled);
+      };
+      const schedule = () => {
+        if (!this.frame) this.frame = requestAnimationFrame(updateScroll);
+      };
+
+      window.addEventListener("scroll", schedule, { passive: true, signal });
+      window.addEventListener("resize", schedule, { signal });
+      window.addEventListener("hashchange", schedule, { signal });
+      document.addEventListener("astro:page-load", schedule, { signal });
+      document.addEventListener("astro:after-swap", schedule, { signal });
+      button.addEventListener("click", () => {
+        const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+        window.scrollTo({ top: 0, behavior: reducedMotion ? "instant" : "smooth" });
+      }, { signal });
+
+      document.addEventListener("astro:before-swap", (event) => {
+        const { newDocument } = event;
+        const nextNavigation = newDocument.querySelector<HTMLElement>("site-navigation");
+        const nextPage = newDocument.querySelector("[data-site-page]");
+        const page = document.querySelector("[data-site-page]");
+        if (!nextNavigation || !nextPage || !page) return;
+
+        // Replacing the body would interrupt animations on the native dialog and its backdrop.
+        event.swap = () => {
+          if (drawer.open) drawer.close();
+          swapFunctions.deselectScripts(newDocument);
+          swapFunctions.swapRootAttributes(newDocument);
+          swapFunctions.swapHeadElements(newDocument);
+          swapFunctions.swapBodyElement(nextPage, page);
+          document.body.querySelector(".astro-route-announcer")?.remove();
+          this.syncPage(nextNavigation);
+        };
+      }, { signal });
+
+      this.collectSections();
+      schedule();
+    }
+
+    private syncPage(nextNavigation: HTMLElement) {
+      this.dataset.siteSection = nextNavigation.dataset.siteSection;
+      for (const link of this.querySelectorAll<HTMLElement>("[data-site-link]")) {
+        if (link.dataset.siteLink === this.dataset.siteSection) link.setAttribute("aria-current", "page");
+        else link.removeAttribute("aria-current");
+      }
+
+      const outline = this.querySelector("[data-drawer-outline]");
+      const nextOutline = nextNavigation.querySelector("[data-drawer-outline]");
+      outline?.replaceChildren(...(nextOutline?.childNodes ?? []));
+      this.collectSections();
+    }
+
+    private collectSections() {
+      const sections = new Map<string, Section>();
+      for (const link of document.querySelectorAll<HTMLAnchorElement>(".article-outline a")) {
+        const id = decodeURIComponent(link.hash.slice(1));
+        const section = sections.get(id);
+        if (section) {
+          section.links.push(link);
+        } else {
+          const heading = document.getElementById(id);
+          if (heading) sections.set(id, { heading, links: [link] });
+        }
+      }
+      this.sections = Array.from(sections.values());
+      this.activeSection = undefined;
+    }
+
+    private updateOutline(scrolled: boolean) {
+      if (this.sections.length === 0) return;
+
+      let current: Section | undefined;
+      const threshold = (parseFloat(getComputedStyle(this.sections[0].heading).scrollMarginTop) || 0) + 2;
+      for (const section of this.sections) {
+        if (section.heading.getBoundingClientRect().top > threshold) break;
+        current = section;
+      }
+
+      const root = document.documentElement;
+      if (scrolled && root.scrollHeight - root.clientHeight - window.scrollY <= 2) {
+        current = this.sections.at(-1);
+      }
+
+      if (this.activeSection !== current) {
+        this.activeSection?.links.forEach((link) => link.removeAttribute("aria-current"));
+        current?.links.forEach((link) => link.setAttribute("aria-current", "location"));
+        this.activeSection = current;
+      }
+    }
+
+    disconnectedCallback() {
+      this.listeners?.abort();
+      cancelAnimationFrame(this.frame);
+      this.frame = 0;
+    }
+  }
+
+  customElements.define("site-navigation", SiteNavigation);
+</script>

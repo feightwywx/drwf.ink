@@ -1,0 +1,46 @@
+---
+import { getCollection, render } from "astro:content";
+import SiteLayout from "../../layouts/SiteLayout.astro";
+import Headline from "../../components/Headline.astro";
+import Tags from "../../components/Tags.astro";
+import ArticleControls from "../../components/ArticleControls.astro";
+import ArticleOutline from "../../components/ArticleOutline.astro";
+import { archiveHref } from "../../blog/archives";
+import { getCoverTheme } from "../../blog/cover-theme";
+
+export async function getStaticPaths() {
+  const posts = await getCollection("blog");
+  return posts.map((post) => ({ params: { slug: post.id }, props: { post } }));
+}
+
+const { post } = Astro.props;
+const { Content, headings } = await render(post);
+const { category, cover, created, tags, title } = post.data;
+const coverTheme = cover ? await getCoverTheme(cover) : undefined;
+// Astro collects the leading hash link along with the heading text.
+const outline = headings.map((heading) => ({ ...heading, text: heading.text.replace(/^#/, "").trim() }));
+---
+
+<SiteLayout title={title} coverTheme={coverTheme} outline={outline}>
+  <article class="post">
+    <Headline title={title} variant="article" cover={cover}>
+      <p>编写于 <time datetime={created.replace(" ", "T")}>{created.slice(0, 10)}</time></p>
+    </Headline>
+    <div class="post-meta">
+      <a class="post-category" href={archiveHref("category", category)}>{category}</a>
+      {tags.length > 0 && <span class="post-meta-divider" aria-hidden="true"></span>}
+      <Tags tags={tags} />
+    </div>
+    <div class:list={["container", "post-content", outline.length && "post-content--with-outline"]}>
+      <div class="markdown">
+        <Content />
+      </div>
+      {outline.length > 0 && (
+        <aside class="post-outline">
+          <ArticleOutline headings={outline} />
+        </aside>
+      )}
+    </div>
+  </article>
+  <ArticleControls />
+</SiteLayout>

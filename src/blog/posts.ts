@@ -1,0 +1,18 @@
+import { createMarkdownProcessor } from "@astrojs/markdown-remark";
+import { getCollection } from "astro:content";
+import { markdownOptions } from "./markdown";
+
+export async function getPostPreviews() {
+  const posts = await getCollection("blog");
+  const processor = await createMarkdownProcessor(markdownOptions);
+  posts.sort((a, b) => b.data.created.localeCompare(a.data.created));
+
+  return Promise.all(posts.map(async (post) => {
+    const [excerpt, remainder] = post.body?.split(/<!--\s*more\s*-->/, 2) ?? [];
+    const summary = remainder !== undefined ? excerpt : post.data.summary;
+    const preview = summary ? (await processor.render(summary)).code : null;
+    return { id: post.id, ...post.data, preview };
+  }));
+}
+
+export type PostPreview = Awaited<ReturnType<typeof getPostPreviews>>[number];

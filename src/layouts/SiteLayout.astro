@@ -1,0 +1,41 @@
+---
+import type { MarkdownHeading } from "astro";
+import { ClientRouter } from "astro:transitions";
+import "@fontsource/roboto/400.css";
+import "@fontsource/roboto/500.css";
+import "@fontsource-variable/manrope";
+import "../styles/site.css";
+import Navigation from "../components/Navigation.astro";
+import type { CoverTheme } from "../blog/cover-theme";
+
+interface Props {
+  title?: string;
+  coverTheme?: CoverTheme;
+  outline?: MarkdownHeading[];
+}
+
+const { title, coverTheme, outline } = Astro.props;
+---
+
+<!doctype html>
+<html lang="zh-CN" transition:animate="none" style={coverTheme}>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{title ? `${title} · drwf.ink` : ".direwolf"}</title>
+    <ClientRouter fallback="swap" />
+  </head>
+  <body>
+    <Navigation outline={outline} />
+    <div class="site" data-site-page>
+      <main><slot /></main>
+      <footer class="container site-footer">
+        <p>Copyright © .direwolf 2024.</p>
+        <p>
+          Title Photo by <a href="https://unsplash.com/@nvte?utm_source=unsplash&utm_medium=referral&utm_content=creditCopyText">Nathan Duck</a>
+          on <a href="https://unsplash.com/s/photos/abstract-orange?utm_source=unsplash&utm_medium=referral&utm_content=creditCopyText">Unsplash</a>.
+        </p>
+      </footer>
+    </div>
+  </body>
+</html>
