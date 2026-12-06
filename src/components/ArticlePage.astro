@@ -5,8 +5,10 @@ import Headline from "./Headline.astro";
 import Tags from "./Tags.astro";
 import ArticleControls from "./ArticleControls.astro";
 import ArticleOutline from "./ArticleOutline.astro";
+import ArticleComments from "./ArticleComments.astro";
 import { archiveHref } from "../blog/archives";
 import { getCoverTheme } from "../blog/cover-theme";
+import "../styles/comments.css";
 
 interface Props {
   post: CollectionEntry<"blog">;
@@ -48,6 +50,7 @@ const articleUrl = `/blog/${post.id}`;
             <ArticleOutline headings={outline} />
           </aside>
         )}
+        <ArticleComments slug={post.id} title={title} />
       </div>
     )}
   </article>

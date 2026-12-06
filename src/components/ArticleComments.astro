@@ -1,0 +1,68 @@
+---
+interface Props {
+  slug: string;
+  title: string;
+}
+
+const { slug, title } = Astro.props;
+---
+
+<article-comments class="article-comments" data-slug={slug}>
+  <section aria-labelledby="comments-heading">
+    <header>
+      <p class="comments-article-title">{title}</p>
+      <div class="comments-heading">
+        <h2 id="comments-heading">评论</h2>
+        <span data-comment-count aria-live="polite"></span>
+      </div>
+    </header>
+
+    <form class="comment-form" hidden>
+      <div class="comment-reply-bar" data-reply-bar hidden>
+        <span data-reply-label></span>
+        <md-text-button type="button" data-cancel-reply>取消回复</md-text-button>
+      </div>
+      <div class="comment-fields">
+        <label class="comment-field">
+          <span>称呼</span>
+          <md-outlined-text-field name="display_name" aria-label="称呼" placeholder="怎么称呼你" autocomplete="nickname"></md-outlined-text-field>
+        </label>
+        <label class="comment-field">
+          <span>邮箱</span>
+          <md-outlined-text-field name="email" type="email" aria-label="邮箱" placeholder="you@example.com" supporting-text="邮箱不会公开" autocomplete="email"></md-outlined-text-field>
+        </label>
+        <label class="comment-field">
+          <span>网址</span>
+          <md-outlined-text-field name="website" type="url" aria-label="网址" placeholder="https://example.com" autocomplete="url"></md-outlined-text-field>
+        </label>
+      </div>
+      <label class="comment-field">
+        <span>正文（必填）</span>
+        <md-outlined-text-field class="comment-input" name="body" type="textarea" rows="2" aria-label="正文" placeholder="写下你的评论…" required></md-outlined-text-field>
+      </label>
+      <md-filled-button type="submit" disabled>发表评论</md-filled-button>
+      <p class="comment-status" data-submit-status role="status" hidden></p>
+    </form>
+
+    <div class="comment-entries" data-comment-entries>
+      <p class="comment-status" data-list-status role="status" hidden></p>
+      <ol class="comment-list"></ol>
+    </div>
+    <noscript><p>启用 JavaScript 后可以查看和发表评论。</p></noscript>
+
+    <template>
+      <div class="comment-item">
+        <span class="comment-avatar" aria-hidden="true"></span>
+        <div class="comment-details">
+          <div class="comment-byline">
+            <span class="comment-name"></span>
+            <time></time>
+          </div>
+          <p class="comment-reply-to" hidden></p>
+          <p class="comment-body"></p>
+          <md-text-button class="comment-reply-button" type="button">回复</md-text-button>
+        </div>
+      </div>
+    </template>
+  </section>
+</article-comments>

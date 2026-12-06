@@ -55,6 +55,14 @@ const pageStyle = { ...coverTheme, ...(cover && { "--headline-cover-image": `url
   let progressTimer: number | undefined;
   let bodyRequest: AbortController | undefined;
 
+  function loadComments() {
+    if (document.querySelector("article-comments")) void import("../blog/comments");
+  }
+
+  loadComments();
+  document.addEventListener("astro:page-load", loadComments);
+  document.addEventListener("article:body-ready", loadComments);
+
   function showProgress() {
     const request = Symbol();
     if (loading.size === 0) progressTimer = window.setTimeout(() => { progress.hidden = false; }, 120);

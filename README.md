@@ -16,6 +16,21 @@ corepack yarn start
 
 The files in `blog/` keep their numeric URLs, such as `/blog/39`. The first `<!-- more -->` marker in a post ends its list preview.
 
+## Local comment testing
+
+Run Crocuta with PostgreSQL and create a dedicated application with these `blog` grants. See `docs/permissions.md` in Crocuta for app and grant setup.
+
+| Kind | Resource | Action |
+| --- | --- | --- |
+| `http` | `list_comments` | `invoke` |
+| `http` | `create_comment` | `invoke` |
+| `card` | `comment` | `read` |
+| `card` | `comment` | `create` |
+
+Set `CROCUTA_COMMENTS_URL` to the Crocuta origin (for example, `http://127.0.0.1:8000`) and `CROCUTA_COMMENTS_TOKEN` to the application credential in the ignored `.env.local` file or in the shell before running `corepack yarn dev` or `corepack yarn start`. Shell variables take precedence. Vite forwards the comment route with the credential. The built static site expects the same route to be forwarded by the host.
+
+The proxy forwards `User-Agent` and replaces `X-Forwarded-For` with the client connection address. Set `CROCUTA_FORWARDED_ALLOW_IPS` in the demo's Compose environment to the proxy address as seen by the Crocuta container. For a deployed site, configure the host proxy and Uvicorn's trusted proxy addresses in the same way.
+
 ## Material Web
 
 The site uses the `feightwywx/material-web` fork. `vendor/material-web-7513f667.tgz` is an npm package built from [commit 7513f667](https://github.com/feightwywx/material-web/commit/7513f667486a2d37e089779d10ada87f6516e1ec).
@@ -27,7 +42,7 @@ To refresh it, check out the desired commit of the fork in a separate clone and 
 ### Feature
 
 - [x] 文章列表的分页器（设计稿+实现）
-- [ ] 评论区设计稿（低优先级，需敲定细节）
+- [x] 评论区首版（发表、显示和回复）
 
 ### Animation & Design
 
