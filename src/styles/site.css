@@ -784,3 +784,5 @@ image-preview figcaption { margin-top: 8px; font-size: 14px; font-weight: 500; l
     --md-linear-progress-track-color: transparent;
   }
 }
+
+html.js home-slogan:not(:defined) .slogan-text { opacity: 0; }

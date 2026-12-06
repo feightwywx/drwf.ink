@@ -2,23 +2,10 @@
 import SiteLayout from "../layouts/SiteLayout.astro";
 import Headline from "../components/Headline.astro";
 import Icon from "../components/Icon.astro";
+import { defaultSlogan, sloganPool } from "../slogan-config";
+import { sloganReserve, sloganText } from "../home/slogan";
 
-const sloganParts: { text: string; reading?: string }[] = [
-  { text: "絶滅生物", reading: "ぜつめつせいぶつ" },
-  { text: "が" },
-  { text: "残した", reading: "のこした" },
-  { text: "インク", reading: "いんく" },
-  { text: "の" },
-  { text: "跡", reading: "あと" },
-];
-
-let slogan = "";
-let sloganReserve = "";
-for (const { text, reading } of sloganParts) {
-  const composition = slogan + (reading ?? text);
-  if (composition.length > sloganReserve.length) sloganReserve = composition;
-  slogan += text;
-}
+const slogan = sloganText(defaultSlogan);
 
 const aboutLinks = [
   { label: "feightwywx", href: "https://github.com/feightwywx", icon: "github" },
@@ -50,10 +37,12 @@ const projects = [
 
 <SiteLayout>
   <Headline title="drwf.ink" variant="home">
-    <p lang="ja">
-      <home-slogan data-parts={JSON.stringify(sloganParts)}>
+    <p>
+      <home-slogan lang={defaultSlogan.lang}>
         <span class="slogan-text">{slogan}</span>
-        <span class="slogan-reserve" aria-hidden="true">{sloganReserve}</span>
+        {sloganPool.map((entry) => (
+          <span class="slogan-reserve" aria-hidden="true">{sloganReserve(entry)}</span>
+        ))}
         <span class="slogan-typed" aria-hidden="true"><span class="slogan-committed"></span><span class="slogan-composing"></span></span>
       </home-slogan>
     </p>
@@ -106,83 +95,7 @@ const projects = [
   <script>
     import "@material/web/button/outlined-button.js";
     import "@material/web/button/filled-tonal-button.js";
-
-    interface SloganPart {
-      text: string;
-      reading?: string;
-    }
-
-    interface SloganFrame {
-      text: string;
-      composing?: string;
-      delay: number;
-    }
-
-    function createSloganFrames(parts: SloganPart[]) {
-      const frames: SloganFrame[] = [{ text: "", delay: 550 }];
-      let text = "";
-
-      for (const part of parts) {
-        if (part.reading) {
-          const reading = Array.from(part.reading);
-          for (let length = 1; length <= reading.length; length += 1) {
-            frames.push({
-              text,
-              composing: reading.slice(0, length).join(""),
-              delay: length === reading.length ? 300 : 105,
-            });
-          }
-        }
-        text += part.text;
-        frames.push({ text, delay: 135 });
-      }
-      frames[frames.length - 1].delay = 5000;
-
-      const characters = Array.from(text);
-      for (let length = characters.length - 1; length > 0; length -= 1) {
-        frames.push({ text: characters.slice(0, length).join(""), delay: 55 });
-      }
-      return frames;
-    }
-
-    class HomeSlogan extends HTMLElement {
-      private readonly reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
-      private timer?: number;
-
-      connectedCallback() {
-        this.reducedMotion.addEventListener("change", this.play);
-        this.play();
-      }
-
-      disconnectedCallback() {
-        this.reducedMotion.removeEventListener("change", this.play);
-        window.clearTimeout(this.timer);
-      }
-
-      private play = () => {
-        window.clearTimeout(this.timer);
-        this.toggleAttribute("data-typing", !this.reducedMotion.matches);
-        if (this.reducedMotion.matches) return;
-
-        const parts: SloganPart[] = JSON.parse(this.dataset.parts!);
-        const frames = createSloganFrames(parts);
-        const committed = this.querySelector(".slogan-committed")!;
-        const composition = this.querySelector(".slogan-composing")!;
-        let index = 0;
-
-        const step = () => {
-          const { text, composing, delay } = frames[index];
-          committed.textContent = text;
-          composition.textContent = composing ?? "";
-          index = (index + 1) % frames.length;
-          this.timer = window.setTimeout(step, delay);
-        };
-
-        step();
-      };
-    }
-
-    customElements.define("home-slogan", HomeSlogan);
+    import "../home/slogan-element";
   </script>
 </SiteLayout>
 
