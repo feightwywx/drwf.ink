@@ -22,7 +22,7 @@ const outline = headings.map((heading) => ({ ...heading, text: heading.text.repl
 const articleUrl = `/blog/${post.id}`;
 ---
 
-<SiteLayout title={title} coverTheme={coverTheme} outline={outline}>
+<SiteLayout title={title} coverTheme={coverTheme} cover={cover} outline={outline}>
   <article class="post">
     <Headline title={title} variant="article" cover={cover}>
       <p>编写于 <time datetime={created.replace(" ", "T")}>{created.slice(0, 10)}</time></p>

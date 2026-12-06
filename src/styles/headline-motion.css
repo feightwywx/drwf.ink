@@ -18,23 +18,25 @@
   overflow: clip;
 }
 
-:is([data-headline-transition="shared-cover"], [data-headline-transition="category"])::view-transition-image-pair(headline-card) {
-  background: var(--card) var(--headline-image) left top / cover;
+/* Shared-card pages: the card is the same element, so swap its image and copy
+   instantly and keep only the card box moving. */
+[data-headline-shared] [data-headline-moving] .headline-copy {
+  view-transition-name: headline-copy;
 }
 
-:is([data-headline-transition="shared-cover"], [data-headline-transition="category"])::view-transition-old(headline-card),
-:is([data-headline-transition="shared-cover"], [data-headline-transition="category"])::view-transition-new(headline-card) {
-  mix-blend-mode: normal;
-  animation: headline-crossfade 180ms ease both;
+[data-headline-shared]::view-transition-old(headline-card),
+[data-headline-shared]::view-transition-new(headline-card) {
+  visibility: hidden;
 }
 
-:is([data-headline-transition="shared-cover"], [data-headline-transition="category"])::view-transition-old(headline-card) {
-  animation-direction: reverse;
+[data-headline-shared]::view-transition-image-pair(headline-card) {
+  background: var(--headline-image) left top / cover no-repeat;
 }
 
-@keyframes headline-crossfade {
-  from { opacity: 0; }
-  to { opacity: 1; }
+[data-headline-shared][data-headline-cover]::view-transition-image-pair(headline-card) {
+  background:
+    linear-gradient(color-mix(in srgb, var(--cover-scrim) 67%, transparent), color-mix(in srgb, var(--cover-scrim) 67%, transparent)),
+    var(--headline-cover-image) center / cover no-repeat;
 }
 
 [data-headline-transition="from-card"]::view-transition-image-pair(headline-card) {
@@ -93,34 +95,12 @@
   to { transform: var(--extension-end, none); }
 }
 
-[data-headline-transition="category"] .blog-list { view-transition-name: headline-category-list; }
-[data-headline-transition="category"] .category-nav { view-transition-name: headline-category-nav; }
+:is([data-headline-transition="archive"], [data-headline-transition="archive-article"])::view-transition-group(site-page),
+:is([data-headline-transition="archive"], [data-headline-transition="archive-article"])::view-transition-new(site-page),
+[data-headline-transition="archive"]::view-transition-new(headline-above) { animation: none; }
 
-:is([data-headline-transition="category"], [data-headline-transition="archive-article"])::view-transition-group(site-page),
-:is([data-headline-transition="category"], [data-headline-transition="archive-article"])::view-transition-new(site-page),
-[data-headline-transition="category"]::view-transition-new(headline-above),
-::view-transition-new(headline-category-nav) { animation: none; }
-
-:is([data-headline-transition="category"], [data-headline-transition="archive-article"])::view-transition-old(site-page),
-[data-headline-transition="category"]::view-transition-old(headline-above),
-::view-transition-old(headline-category-nav) { display: none; }
-
-::view-transition-group(headline-category-list),
-::view-transition-group(headline-category-nav) {
-  animation-duration: 180ms;
-}
-
-::view-transition-group(headline-category-nav) { z-index: 1; }
-
-::view-transition-old(headline-category-list), ::view-transition-new(headline-category-list) {
-  animation: headline-crossfade 180ms ease both;
-}
-
-::view-transition-old(headline-category-list) { animation-direction: reverse; }
-
-[data-headline-transition="archive-article"] [data-headline-moving] .headline-copy {
-  view-transition-name: headline-copy;
-}
+:is([data-headline-transition="archive"], [data-headline-transition="archive-article"])::view-transition-old(site-page),
+[data-headline-transition="archive"]::view-transition-old(headline-above) { display: none; }
 
 ::view-transition-group(headline-copy) {
   z-index: 3;
@@ -128,14 +108,5 @@
   animation-timing-function: var(--headline-easing);
 }
 
-[data-headline-transition="archive-article"]::view-transition-old(headline-card),
-::view-transition-old(headline-copy) { display: none; }
-
-[data-headline-transition="archive-article"]::view-transition-new(headline-card) {
-  animation: none;
-  height: 100%;
-  object-fit: cover;
-  object-position: top center;
-}
-
+::view-transition-old(headline-copy) { opacity: 0; }
 ::view-transition-new(headline-copy) { animation: none; }

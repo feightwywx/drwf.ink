@@ -12,16 +12,19 @@ import type { CoverTheme } from "../blog/cover-theme";
 interface Props {
   title?: string;
   coverTheme?: CoverTheme;
+  cover?: string;
   outline?: MarkdownHeading[];
 }
 
-const { title, coverTheme, outline } = Astro.props;
+const { title, coverTheme, cover, outline } = Astro.props;
+const pageStyle = { ...coverTheme, ...(cover && { "--headline-cover-image": `url("${cover}")` }) };
 ---
 
 <!doctype html>
-<html lang="zh-CN" transition:animate="none" style={coverTheme}>
+<html lang="zh-CN" transition:animate="none" style={Object.keys(pageStyle).length ? pageStyle : undefined}>
   <head>
     <meta charset="UTF-8" />
+    <script is:inline>document.documentElement.classList.add("js");</script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>{title ? `${title} · drwf.ink` : ".direwolf"}</title>
     <ClientRouter fallback="animate" />
@@ -44,7 +47,7 @@ const { title, coverTheme, outline } = Astro.props;
 
 <script>
   import "@material/web/progress/linear-progress.js";
-  import { finishHeadlineMotion, positionHeadlineExtensions, prepareHeadlineMotion } from "../blog/headline-motion";
+  import { finishHeadlineMotion, positionHeadlineExtensions, prepareHeadlineMotion, scrollToArticleCard } from "../blog/headline-motion";
   import { loadArticleBody, loadArticleShell } from "../blog/article-loading";
 
   const progress = document.querySelector<HTMLElement>(".route-progress")!;
@@ -85,7 +88,10 @@ const { title, coverTheme, outline } = Astro.props;
     const article = event.newDocument.querySelector<HTMLElement>("[data-article-load]");
     if (article) fillArticle(article, event.viewTransition.finished);
   });
-  document.addEventListener("astro:after-swap", positionHeadlineExtensions);
+  document.addEventListener("astro:after-swap", () => {
+    scrollToArticleCard();
+    positionHeadlineExtensions();
+  });
   document.addEventListener("astro:before-preparation", (event) => {
     const load = event.loader;
     event.loader = async () => {
