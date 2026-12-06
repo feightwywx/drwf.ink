@@ -14,6 +14,8 @@ function text(value: string): ElementContent {
 function previewImage(image: Element) {
   const { src, alt } = image.properties;
   if (typeof src !== "string") return image;
+  image.properties.loading ??= "lazy";
+  image.properties.decoding ??= "async";
   const figure = element("figure", {}, [element("a", { href: src }, [image])]);
   if (typeof alt === "string" && alt) {
     figure.children.push(element("figcaption", {}, [text(alt)]));
@@ -34,6 +36,11 @@ function rehypeArticle() {
   function decorate(parent: Root | Element) {
     parent.children = parent.children.map((node) => {
       if (node.type !== "element") return node;
+
+      if (node.tagName === "img") {
+        node.properties.loading ??= "lazy";
+        node.properties.decoding ??= "async";
+      }
 
       if (/^h[1-6]$/.test(node.tagName) && typeof node.properties.id === "string") {
         node.children.unshift(element("a", {

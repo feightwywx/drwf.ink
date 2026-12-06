@@ -1,0 +1,55 @@
+---
+import { render, type CollectionEntry } from "astro:content";
+import SiteLayout from "../layouts/SiteLayout.astro";
+import Headline from "./Headline.astro";
+import Tags from "./Tags.astro";
+import ArticleControls from "./ArticleControls.astro";
+import ArticleOutline from "./ArticleOutline.astro";
+import { archiveHref } from "../blog/archives";
+import { getCoverTheme } from "../blog/cover-theme";
+
+interface Props {
+  post: CollectionEntry<"blog">;
+  deferred?: boolean;
+}
+
+const { post, deferred = false } = Astro.props;
+const { Content, headings } = await render(post);
+const { category, cover, created, tags, title } = post.data;
+const coverTheme = cover ? await getCoverTheme(cover) : undefined;
+// Astro collects the leading hash link along with the heading text.
+const outline = headings.map((heading) => ({ ...heading, text: heading.text.replace(/^#/, "").trim() }));
+const articleUrl = `/blog/${post.id}`;
+---
+
+<SiteLayout title={title} coverTheme={coverTheme} outline={outline}>
+  <article class="post">
+    <Headline title={title} variant="article" cover={cover}>
+      <p>编写于 <time datetime={created.replace(" ", "T")}>{created.slice(0, 10)}</time></p>
+    </Headline>
+    <div class="post-meta">
+      <a class="post-category" href={archiveHref("category", category)}>{category}</a>
+      {tags.length > 0 && <span class="post-meta-divider" aria-hidden="true"></span>}
+      <Tags tags={tags} />
+    </div>
+    {deferred ? (
+      <div class="container post-content" data-article-load={articleUrl} aria-busy="true">
+        <p class="visually-hidden" role="status">正在加载正文</p>
+        <p data-article-load-error hidden>正文加载失败。<a href={articleUrl} data-astro-reload>重新加载文章</a></p>
+        <noscript><p><a href={articleUrl}>阅读完整文章</a></p></noscript>
+      </div>
+    ) : (
+      <div class:list={["container", "post-content", outline.length && "post-content--with-outline"]} data-article-body>
+        <div class="markdown">
+          <Content />
+        </div>
+        {outline.length > 0 && (
+          <aside class="post-outline">
+            <ArticleOutline headings={outline} />
+          </aside>
+        )}
+      </div>
+    )}
+  </article>
+  <ArticleControls />
+</SiteLayout>

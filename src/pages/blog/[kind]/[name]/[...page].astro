@@ -27,7 +27,7 @@ const { kind, name, count, categories, posts, currentPage, totalPages } = Astro.
 
 <SiteLayout title={currentPage === 1 ? name : `${name} · 第 ${currentPage} 页`}>
   <div class="archive-heading">
-    <a class="archive-back" href="/blog" aria-label="返回全部文章">
+    <a class="archive-back" href="/blog" aria-label="返回上一页">
       <span class="icon-button"><Icon name="arrowBack" /></span>
       <span>{categories ? "分类" : "标签"}</span>
     </a>
@@ -42,4 +42,18 @@ const { kind, name, count, categories, posts, currentPage, totalPages } = Astro.
     selectedCategory={kind === "category" ? name : undefined}
     selectedTag={kind === "tag" ? name : undefined}
   />
+  <script>
+    document.addEventListener("click", (event) => {
+      if (!(event.target instanceof Element) || !event.target.closest(".archive-back")) return;
+      if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+
+      const { navigation } = window as Window & { navigation?: { canGoBack: boolean } };
+      const canGoBack = navigation?.canGoBack || history.state?.index > 0
+        || (document.referrer && history.length > 1);
+      if (canGoBack) {
+        event.preventDefault();
+        history.back();
+      }
+    }, { capture: true });
+  </script>
 </SiteLayout>

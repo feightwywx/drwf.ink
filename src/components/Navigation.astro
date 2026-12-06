@@ -136,6 +136,10 @@ const links = [
       window.addEventListener("hashchange", schedule, { signal });
       document.addEventListener("astro:page-load", schedule, { signal });
       document.addEventListener("astro:after-swap", schedule, { signal });
+      document.addEventListener("article:body-ready", () => {
+        this.collectSections();
+        schedule();
+      }, { signal });
       button.addEventListener("click", () => {
         const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
         window.scrollTo({ top: 0, behavior: reducedMotion ? "instant" : "smooth" });

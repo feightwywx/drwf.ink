@@ -1,5 +1,6 @@
 :root {
   color-scheme: light dark;
+  scrollbar-gutter: stable;
   --surface: #fff8f6;
   --surface-container-low: #fff1ed;
   --surface-container: #fbeae5;
@@ -87,6 +88,7 @@ svg { flex-shrink: 0; }
 
 .site { margin-top: 60px; padding: 4px 4px 0; }
 .site > main { display: flow-root; }
+.site:has([data-article-load][aria-busy="true"]) .site-footer { visibility: hidden; }
 
 .route-progress {
   position: fixed;

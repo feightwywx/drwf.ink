@@ -41,4 +41,7 @@ To refresh it, check out the desired commit of the fork in a separate clone and 
 - [x] tag切换颜色变化的渐变和点按涟漪
 - [x] 页面切换过程整体渐变
 - [x] drawer列表项的点按涟漪
-- [ ] header card连续性（低优先级，需敲定细节）
+- [x] header card 连续动画、归档返回区上伸和文章分类标签栏下伸
+- [x] 标题卡上伸和下伸时带着圆角一起滑出、缩回
+- [x] 上伸和下伸跟随标题卡移动，保持与主体边缘相接
+- [x] 默认分类与生活互切时，保留标题卡和返回区的连续性，只过渡变化的内容

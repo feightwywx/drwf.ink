@@ -1,0 +1,8 @@
+---
+import ArticlePage from "../../../components/ArticlePage.astro";
+import { getArticlePaths } from "../../../blog/posts";
+
+export const getStaticPaths = getArticlePaths;
+---
+
+<ArticlePage post={Astro.props.post} deferred={true} />

@@ -2,6 +2,11 @@ import { createMarkdownProcessor } from "@astrojs/markdown-remark";
 import { getCollection } from "astro:content";
 import { markdownOptions } from "./markdown";
 
+export async function getArticlePaths() {
+  const posts = await getCollection("blog");
+  return posts.map((post) => ({ params: { slug: post.id }, props: { post } }));
+}
+
 export async function getPostPreviews() {
   const posts = await getCollection("blog");
   const processor = await createMarkdownProcessor(markdownOptions);

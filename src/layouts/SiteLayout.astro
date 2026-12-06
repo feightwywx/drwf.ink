@@ -5,6 +5,7 @@ import "@fontsource/roboto/400.css";
 import "@fontsource/roboto/500.css";
 import "@fontsource-variable/manrope";
 import "../styles/site.css";
+import "../styles/headline-motion.css";
 import Navigation from "../components/Navigation.astro";
 import type { CoverTheme } from "../blog/cover-theme";
 
@@ -43,22 +44,59 @@ const { title, coverTheme, outline } = Astro.props;
 
 <script>
   import "@material/web/progress/linear-progress.js";
+  import { finishHeadlineMotion, positionHeadlineExtensions, prepareHeadlineMotion } from "../blog/headline-motion";
+  import { loadArticleBody, loadArticleShell } from "../blog/article-loading";
 
   const progress = document.querySelector<HTMLElement>(".route-progress")!;
+  const loading = new Set<symbol>();
+  let progressTimer: number | undefined;
+  let bodyRequest: AbortController | undefined;
+
+  function showProgress() {
+    const request = Symbol();
+    if (loading.size === 0) progressTimer = window.setTimeout(() => { progress.hidden = false; }, 120);
+    loading.add(request);
+    return () => {
+      if (loading.delete(request) && loading.size === 0) {
+        window.clearTimeout(progressTimer);
+        progress.hidden = true;
+      }
+    };
+  }
+
+  function fillArticle(target: HTMLElement, transition: Promise<void>) {
+    const request = new AbortController();
+    bodyRequest = request;
+    const hide = showProgress();
+    request.signal.addEventListener("abort", hide, { once: true });
+    void loadArticleBody(target, transition, request.signal).finally(() => {
+      request.signal.removeEventListener("abort", hide);
+      if (bodyRequest === request) bodyRequest = undefined;
+      hide();
+    });
+  }
+
+  const initialArticle = document.querySelector<HTMLElement>("[data-article-load]");
+  if (initialArticle) fillArticle(initialArticle, Promise.resolve());
+
+  document.addEventListener("astro:before-swap", (event) => {
+    finishHeadlineMotion(event);
+    bodyRequest?.abort();
+    const article = event.newDocument.querySelector<HTMLElement>("[data-article-load]");
+    if (article) fillArticle(article, event.viewTransition.finished);
+  });
+  document.addEventListener("astro:after-swap", positionHeadlineExtensions);
   document.addEventListener("astro:before-preparation", (event) => {
     const load = event.loader;
     event.loader = async () => {
-      const timer = window.setTimeout(() => { progress.hidden = false; }, 120);
-      const hide = () => {
-        clearTimeout(timer);
-        progress.hidden = true;
-      };
+      const hide = showProgress();
       event.signal.addEventListener("abort", hide, { once: true });
       try {
-        await load();
+        await loadArticleShell(event, load);
+        if (!event.defaultPrevented && !event.signal.aborted) prepareHeadlineMotion(event);
       } finally {
         event.signal.removeEventListener("abort", hide);
-        if (!event.signal.aborted) hide();
+        hide();
       }
     };
   });
