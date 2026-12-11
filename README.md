@@ -41,6 +41,7 @@ To refresh it, check out the desired commit of the fork in a separate clone and 
 
 ### Feature
 
+- [x] 删除 Crocuta 的 `blog_article` 表中的哈希校验字段
 - [x] 通过 Rail 底部或 App Bar 右侧的图标按钮循环切换自动（跟随系统）、亮色、暗色，并记住选择
 - [x] 文章列表的分页器（设计稿+实现）
 - [x] 评论区首版（发表、显示和回复）
