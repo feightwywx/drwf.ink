@@ -2,6 +2,7 @@
 import type { MarkdownHeading } from "astro";
 import ArticleOutline from "./ArticleOutline.astro";
 import Icon from "./Icon.astro";
+import ThemeButton from "./ThemeButton.astro";
 
 interface Props {
   outline?: MarkdownHeading[];
@@ -31,11 +32,12 @@ const links = [
         <span>{label}</span>
       </a>
     ))}
+    <ThemeButton />
   </nav>
 
   <header class="mobile-app-bar">
     <button
-      class="icon-button drawer-icon-button"
+      class="icon-button"
       type="button"
       aria-label="打开导航"
       aria-controls="mobile-navigation"
@@ -46,11 +48,12 @@ const links = [
       <md-ripple></md-ripple>
     </button>
     <span>drwf.ink</span>
+    <ThemeButton />
   </header>
   <dialog id="mobile-navigation" class="navigation-drawer" aria-label="站点导航">
     <div class="drawer-toolbar">
       <form method="dialog">
-        <button class="icon-button drawer-icon-button" type="submit" aria-label="关闭导航" autofocus>
+        <button class="icon-button" type="submit" aria-label="关闭导航" autofocus>
           <Icon name="menuOpen" />
           <md-ripple></md-ripple>
         </button>
@@ -105,6 +108,36 @@ const links = [
       this.listeners = new AbortController();
       const { signal } = this.listeners;
 
+      const themes = [
+        { mode: "auto", label: "自动（跟随系统）" },
+        { mode: "light", label: "亮色" },
+        { mode: "dark", label: "暗色" },
+      ];
+      const root = document.documentElement;
+      const themeButtons = this.querySelectorAll<HTMLButtonElement>(".theme-button");
+      let current = themes.findIndex(({ mode }) => mode === root.dataset.theme);
+      const nextTheme = () => (current + 1) % themes.length;
+      const updateThemeLabels = () => {
+        const title = `当前主题：${themes[current].label}，点击切换到${themes[nextTheme()].label}`;
+        for (const button of themeButtons) {
+          button.title = title;
+          button.setAttribute("aria-label", title);
+        }
+      };
+      updateThemeLabels();
+      for (const button of themeButtons) {
+        button.addEventListener("click", () => {
+          current = nextTheme();
+          root.dataset.theme = themes[current].mode;
+          updateThemeLabels();
+          try {
+            localStorage.setItem("drwf-theme", themes[current].mode);
+          } catch {
+            // Storage may be disabled. The current page still keeps the selection.
+          }
+        }, { signal });
+      }
+
       opener.addEventListener("click", () => {
         drawer.showModal();
         opener.setAttribute("aria-expanded", "true");
@@ -156,6 +189,7 @@ const links = [
         event.swap = () => {
           if (drawer.open) drawer.close();
           swapFunctions.deselectScripts(newDocument);
+          newDocument.documentElement.dataset.theme = root.dataset.theme;
           swapFunctions.swapRootAttributes(newDocument);
           swapFunctions.swapHeadElements(newDocument);
           swapFunctions.swapBodyElement(nextPage, page);

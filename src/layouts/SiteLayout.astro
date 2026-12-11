@@ -24,7 +24,15 @@ const pageStyle = { ...coverTheme, ...(cover && { "--headline-cover-image": `url
 <html lang="zh-CN" transition:animate="none" style={Object.keys(pageStyle).length ? pageStyle : undefined}>
   <head>
     <meta charset="UTF-8" />
-    <script is:inline>document.documentElement.classList.add("js");</script>
+    <script is:inline>
+      document.documentElement.classList.add("js");
+      try {
+        const theme = localStorage.getItem("drwf-theme");
+        document.documentElement.dataset.theme = theme === "light" || theme === "dark" ? theme : "auto";
+      } catch {
+        document.documentElement.dataset.theme = "auto";
+      }
+    </script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>{title ? `${title} · drwf.ink` : ".direwolf"}</title>
     <ClientRouter fallback="animate" />
