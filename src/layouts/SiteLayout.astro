@@ -14,14 +14,15 @@ interface Props {
   coverTheme?: CoverTheme;
   cover?: string;
   outline?: MarkdownHeading[];
+  articleFont?: "sans" | "serif";
 }
 
-const { title, coverTheme, cover, outline } = Astro.props;
+const { title, coverTheme, cover, outline, articleFont = "sans" } = Astro.props;
 const pageStyle = { ...coverTheme, ...(cover && { "--headline-cover-image": `url("${cover}")` }) };
 ---
 
 <!doctype html>
-<html lang="zh-CN" transition:animate="none" style={Object.keys(pageStyle).length ? pageStyle : undefined}>
+<html lang="zh-CN" data-article-font={articleFont} transition:animate="none" style={Object.keys(pageStyle).length ? pageStyle : undefined}>
   <head>
     <meta charset="UTF-8" />
     <script is:inline>
@@ -29,10 +30,13 @@ const pageStyle = { ...coverTheme, ...(cover && { "--headline-cover-image": `url
       try {
         const theme = localStorage.getItem("drwf-theme");
         document.documentElement.dataset.theme = theme === "light" || theme === "dark" ? theme : "auto";
-        document.documentElement.dataset.articleFont = localStorage.getItem("drwf-article-font") === "serif" ? "serif" : "sans";
+        const font = localStorage.getItem("drwf-article-font");
+        if (font === "sans" || font === "serif") {
+          document.documentElement.dataset.readerFont = font;
+          document.documentElement.dataset.articleFont = font;
+        }
       } catch {
         document.documentElement.dataset.theme = "auto";
-        document.documentElement.dataset.articleFont = "sans";
       }
     </script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />

@@ -527,6 +527,21 @@ md-filled-tonal-button:not(:defined) { background: var(--tonal); color: var(--on
     overflow-wrap: anywhere;
     line-break: strict;
   }
+  & :is(p:not(.post-reading-stats), li, blockquote, th, td) { text-autospace: normal; }
+  & :is(code-block, pre, code, kbd, samp) { text-autospace: no-autospace; }
+  & code { font-family: "Roboto Mono", monospace; font-weight: 400; }
+  & :not(pre) > code {
+    display: inline-block;
+    max-width: calc(100% - 4px);
+    margin-inline: 2px;
+    padding: 1px 5px;
+    border-radius: 4px;
+    background: light-dark(#f2e4db, #50382b);
+    color: light-dark(#5e331a, #ffdec8);
+    font-size: calc(1em - 2px);
+    line-height: 20px;
+    text-align: start;
+  }
   & :is(p, ul, ol, blockquote) { margin: 0; }
   & > :is(p:not(.post-reading-stats, :has(img)), ul, ol, blockquote) { max-width: 40em; }
   & > p:not(.post-reading-stats, :has(img)) {

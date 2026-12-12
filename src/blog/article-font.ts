@@ -8,6 +8,7 @@ class ArticleFontPicker extends HTMLElement {
     this.addEventListener("segmented-button-set-selection", (event) => {
       const { button } = (event as CustomEvent<{ button: MdOutlinedSegmentedButton }>).detail;
       const font = button.dataset.font!;
+      document.documentElement.dataset.readerFont = font;
       document.documentElement.dataset.articleFont = font;
       document.querySelectorAll<ArticleFontPicker>("article-font-picker").forEach((picker) => picker.syncSelection());
       try {

@@ -670,6 +670,13 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@fontsource/roboto-mono@npm:^5.3.1":
+  version: 5.3.1
+  resolution: "@fontsource/roboto-mono@npm:5.3.1"
+  checksum: 10c0/d394dc5099d82c52315b58e6c9cd3d6c5f6c62c569f45ab7c0e2a9cc4bfc177e74d907a4c42317bacfcef1a02c5a58ceadc0bdc6da0a7229c8c37c3c69770344
+  languageName: node
+  linkType: hard
+
 "@fontsource/roboto@npm:^5.2.0":
   version: 5.3.0
   resolution: "@fontsource/roboto@npm:5.3.0"
@@ -1942,6 +1949,7 @@ __metadata:
     "@astrojs/markdown-remark": "npm:7.2.0"
     "@fontsource-variable/manrope": "npm:^5.2.0"
     "@fontsource/roboto": "npm:^5.2.0"
+    "@fontsource/roboto-mono": "npm:^5.3.1"
     "@fortawesome/free-brands-svg-icons": "npm:^6.6.0"
     "@material/material-color-utilities": "npm:0.2.0"
     "@material/web": "file:vendor/material-web-7513f667.tgz"

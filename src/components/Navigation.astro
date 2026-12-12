@@ -191,7 +191,10 @@ const links = [
           if (drawer.open) drawer.close();
           swapFunctions.deselectScripts(newDocument);
           newDocument.documentElement.dataset.theme = root.dataset.theme;
-          newDocument.documentElement.dataset.articleFont = root.dataset.articleFont;
+          if (root.dataset.readerFont) {
+            newDocument.documentElement.dataset.readerFont = root.dataset.readerFont;
+            newDocument.documentElement.dataset.articleFont = root.dataset.readerFont;
+          }
           swapFunctions.swapRootAttributes(newDocument);
           swapFunctions.swapHeadElements(newDocument);
           swapFunctions.swapBodyElement(nextPage, page);

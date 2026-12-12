@@ -16,6 +16,15 @@ corepack yarn start
 
 The files in `blog/` keep their numeric URLs, such as `/blog/39`. The first `<!-- more -->` marker in a post ends its list preview.
 
+To suggest a default body font for an individual post, add this to its YAML frontmatter:
+
+```yaml
+preferred_style:
+  font: serif
+```
+
+`font` accepts `serif` (Source Han Serif) or `sans` (the site default). A reader's saved font choice takes priority. Opening a post never changes that choice.
+
 ## Local comment testing
 
 Run Crocuta with PostgreSQL and create a dedicated application with these `blog` grants. See `docs/permissions.md` in Crocuta for app and grant setup.

@@ -10,6 +10,9 @@ export const collections = {
       cover: z.string().regex(/^\/(?!\/)[^?#]+$/).optional(),
       created: z.string(),
       modified: z.string().optional(),
+      preferred_style: z.object({
+        font: z.enum(["sans", "serif"]).optional(),
+      }).optional(),
       summary: z.string().optional(),
       tags: z.array(z.string()),
       title: z.string(),
