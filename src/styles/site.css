@@ -544,7 +544,6 @@ md-filled-tonal-button:not(:defined) { background: var(--tonal); color: var(--on
     overflow-wrap: anywhere;
     line-break: strict;
   }
-  & :is(p:not(.post-reading-stats), li, blockquote, th, td) { text-autospace: normal; }
   & :is(p, ul, ol, blockquote) { margin: 0; }
   & > :is(p:not(.post-reading-stats, :has(img)), ul, ol, blockquote) { max-width: 40em; }
   & > p:not(.post-reading-stats, :has(img)) {
@@ -609,6 +608,7 @@ md-filled-tonal-button:not(:defined) { background: var(--tonal); color: var(--on
 }
 .markdown {
   overflow-wrap: anywhere;
+  & :is(p:not(.post-reading-stats), li, blockquote, th, td) { text-autospace: normal; }
   & :is(code-block, pre, code, kbd, samp) { text-autospace: no-autospace; }
   & code { font-family: "Roboto Mono", monospace; font-weight: 400; }
   & :not(pre) > code {
