@@ -10,7 +10,7 @@ class ArticleFontPicker extends HTMLElement {
       const font = button.dataset.font!;
       document.documentElement.dataset.readerFont = font;
       document.documentElement.dataset.articleFont = font;
-      document.querySelectorAll<ArticleFontPicker>("article-font-picker").forEach((picker) => picker.syncSelection());
+      this.syncSelection();
       try {
         localStorage.setItem("drwf-article-font", font);
       } catch {

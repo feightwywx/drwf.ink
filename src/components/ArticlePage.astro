@@ -4,6 +4,7 @@ import SiteLayout from "../layouts/SiteLayout.astro";
 import Headline from "./Headline.astro";
 import Tags from "./Tags.astro";
 import ArticleControls from "./ArticleControls.astro";
+import ArticleFontPicker from "./ArticleFontPicker.astro";
 import ArticleOutline from "./ArticleOutline.astro";
 import ArticleComments from "./ArticleComments.astro";
 import { archiveHref } from "../blog/archives";
@@ -37,6 +38,7 @@ const articleUrl = `/blog/${post.id}`;
       <a class="post-category" href={archiveHref("category", category)}>{category}</a>
       {tags.length > 0 && <span class="post-meta-divider" aria-hidden="true"></span>}
       <Tags tags={tags} />
+      <ArticleFontPicker />
     </div>
     {deferred ? (
       <div class="container post-content" data-article-load={articleUrl} aria-busy="true">
