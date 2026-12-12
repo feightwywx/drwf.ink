@@ -164,6 +164,8 @@ body[inert]::before {
   padding-block: 32px;
   color: var(--muted);
 }
+.site-footer p { word-break: normal; }
+.site-footer span { display: inline-block; }
 
 site-navigation { display: contents; }
 .navigation-rail { display: none; }

@@ -58,7 +58,10 @@ const pageStyle = { ...coverTheme, ...(cover && { "--headline-cover-image": `url
     <div class="site" data-site-page transition:animate="fade" transition:name="site-page">
       <main><slot /></main>
       <footer class="container site-footer">
-        <p>Copyright © .direwolf 2024.</p>
+        <p>
+          Copyright © .direwolf 2024.
+          <span>Proudly use <a href="https://github.com/withastro/astro">Astro</a> and <a href="https://github.com/feightwywx/crocuta">Crocuta</a>.</span>
+        </p>
         <p>
           Title Photo by <a href="https://unsplash.com/@nvte?utm_source=unsplash&utm_medium=referral&utm_content=creditCopyText">Nathan Duck</a>
           on <a href="https://unsplash.com/s/photos/abstract-orange?utm_source=unsplash&utm_medium=referral&utm_content=creditCopyText">Unsplash</a>.
