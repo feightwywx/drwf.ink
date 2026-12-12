@@ -419,7 +419,7 @@ md-filled-tonal-button:not(:defined) { background: var(--tonal); color: var(--on
     background-color: color-mix(in srgb, var(--cover-scrim) 76%, transparent);
   }
 }
-.blog-card-ripple { z-index: -1; }
+.blog-card-ripple { z-index: 2; }
 .blog-card-content { display: grid; gap: 8px; padding: 16px 16px 20px; }
 .blog-card h2 {
   font: 400 24px / 32px var(--heading-font);
@@ -543,11 +543,6 @@ md-filled-tonal-button:not(:defined) { background: var(--tonal); color: var(--on
   line-height: 1.75;
   letter-spacing: normal;
 
-  & :is(p, li, blockquote, th, td) {
-    word-break: normal;
-    overflow-wrap: anywhere;
-    line-break: strict;
-  }
   & :is(p, ul, ol, blockquote) { margin: 0; }
   & > :is(p:not(.post-reading-stats, :has(img)), ul, ol, blockquote) { max-width: 40em; }
   & > p:not(.post-reading-stats, :has(img)) {
@@ -612,6 +607,11 @@ md-filled-tonal-button:not(:defined) { background: var(--tonal); color: var(--on
 }
 .markdown {
   overflow-wrap: anywhere;
+  & :is(p, li, blockquote, th, td) {
+    word-break: normal;
+    overflow-wrap: anywhere;
+    line-break: strict;
+  }
   & :is(p:not(.post-reading-stats), li, blockquote, th, td) { text-autospace: normal; }
   & :is(code-block, pre, code, kbd, samp) { text-autospace: no-autospace; }
   & code { font-family: "Roboto Mono", monospace; font-weight: 400; }
