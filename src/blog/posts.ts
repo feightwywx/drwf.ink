@@ -2,13 +2,17 @@ import { createMarkdownProcessor } from "@astrojs/markdown-remark";
 import { getCollection } from "astro:content";
 import { markdownOptions } from "./markdown";
 
+function getPublishedPosts() {
+  return getCollection("blog", ({ data }) => data.is_publish);
+}
+
 export async function getArticlePaths() {
-  const posts = await getCollection("blog");
+  const posts = await getPublishedPosts();
   return posts.map((post) => ({ params: { slug: post.id }, props: { post } }));
 }
 
 export async function getPostPreviews() {
-  const posts = await getCollection("blog");
+  const posts = await getPublishedPosts();
   const processor = await createMarkdownProcessor(markdownOptions);
   posts.sort((a, b) => b.data.created.localeCompare(a.data.created));
 

@@ -16,6 +16,8 @@ corepack yarn start
 
 The files in `blog/` keep their numeric URLs, such as `/blog/39`. The first `<!-- more -->` marker in a post ends its list preview.
 
+Set `is_publish: false` in a post's YAML frontmatter to exclude it from the generated site, including the blog list and category and tag archives. The field defaults to `true`.
+
 To suggest a default body font for an individual post, add this to its YAML frontmatter:
 
 ```yaml

@@ -9,6 +9,7 @@ export const collections = {
       category: z.string(),
       cover: z.string().regex(/^\/(?!\/)[^?#]+$/).optional(),
       created: z.string(),
+      is_publish: z.boolean().default(true),
       modified: z.string().optional(),
       preferred_style: z.object({
         font: z.enum(["sans", "serif"]).optional(),
