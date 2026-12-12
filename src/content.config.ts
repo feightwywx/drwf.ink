@@ -14,7 +14,6 @@ export const collections = {
       preferred_style: z.object({
         font: z.enum(["sans", "serif"]).optional(),
       }).optional(),
-      summary: z.string().optional(),
       tags: z.array(z.string()),
       title: z.string(),
     }),

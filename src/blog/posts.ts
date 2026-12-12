@@ -18,7 +18,7 @@ export async function getPostPreviews() {
 
   return Promise.all(posts.map(async (post) => {
     const [excerpt, remainder] = post.body?.split(/<!--\s*more\s*-->/, 2) ?? [];
-    const summary = remainder !== undefined ? excerpt : post.data.summary;
+    const summary = remainder !== undefined ? excerpt : null;
     const preview = summary ? (await processor.render(summary)).code : null;
     return { id: post.id, ...post.data, preview };
   }));
