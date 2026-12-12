@@ -316,6 +316,12 @@ body:has(dialog[open]) { overflow: hidden; }
   letter-spacing: 0;
 }
 .avatar { border-radius: 50%; }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .avatar:hover { animation: avatar-spin 600ms ease-in-out; }
+}
+@keyframes avatar-spin {
+  to { rotate: 1turn; }
+}
 
 .social-links {
   display: flex;
