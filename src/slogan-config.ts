@@ -112,6 +112,17 @@ export const sloganPool: Slogan[] = [
       { text: "是一款", reading: "shi'yi'kuan" },
     ],
   },
+  {
+    id: "choice",
+    weight: 100,
+    lang: "ja",
+    parts: [
+      { text: "ただ", reading: "ただ" },
+      { text: "選択", reading: "せんたく" },
+      { text: "が", reading: "が" },
+      { text: "あった", reading: "あった" },
+    ],
+  },
 ];
 
 export const defaultSlogan = sloganPool.find(({ default: isDefault }) => isDefault)!;
