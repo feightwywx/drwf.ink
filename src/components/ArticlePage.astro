@@ -8,6 +8,8 @@ import ArticleOutline from "./ArticleOutline.astro";
 import ArticleComments from "./ArticleComments.astro";
 import { archiveHref } from "../blog/archives";
 import { getCoverTheme } from "../blog/cover-theme";
+import "@shingchil/webfont/SourceHanSerif/SourceHanSerif-Regular.min.css";
+import "@shingchil/webfont/SourceHanSerif/SourceHanSerif-Bold.min.css";
 import "../styles/comments.css";
 
 interface Props {
@@ -16,7 +18,8 @@ interface Props {
 }
 
 const { post, deferred = false } = Astro.props;
-const { Content, headings } = await render(post);
+const { Content, headings, remarkPluginFrontmatter } = await render(post);
+const { wordCount, readingMinutes } = remarkPluginFrontmatter.readingStats;
 const { category, cover, created, tags, title } = post.data;
 const coverTheme = cover ? await getCoverTheme(cover) : undefined;
 // Astro collects the leading hash link along with the heading text.
@@ -41,15 +44,14 @@ const articleUrl = `/blog/${post.id}`;
         <noscript><p><a href={articleUrl}>阅读完整文章</a></p></noscript>
       </div>
     ) : (
-      <div class:list={["container", "post-content", outline.length && "post-content--with-outline"]} data-article-body>
+      <div class="container post-content post-content--with-outline" data-article-body>
         <div class="markdown">
+          <p class="post-reading-stats">全文 {wordCount.toLocaleString("zh-CN")} 字，预计阅读 {readingMinutes} 分钟。</p>
           <Content />
         </div>
-        {outline.length > 0 && (
-          <aside class="post-outline">
-            <ArticleOutline headings={outline} />
-          </aside>
-        )}
+        <aside class="post-outline">
+          <ArticleOutline headings={outline} />
+        </aside>
         <ArticleComments slug={post.id} title={title} />
       </div>
     )}

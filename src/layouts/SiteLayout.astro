@@ -29,8 +29,10 @@ const pageStyle = { ...coverTheme, ...(cover && { "--headline-cover-image": `url
       try {
         const theme = localStorage.getItem("drwf-theme");
         document.documentElement.dataset.theme = theme === "light" || theme === "dark" ? theme : "auto";
+        document.documentElement.dataset.articleFont = localStorage.getItem("drwf-article-font") === "serif" ? "serif" : "sans";
       } catch {
         document.documentElement.dataset.theme = "auto";
+        document.documentElement.dataset.articleFont = "sans";
       }
     </script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />

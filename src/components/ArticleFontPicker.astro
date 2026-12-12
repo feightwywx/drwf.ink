@@ -1,0 +1,38 @@
+<article-font-picker>
+  <span>正文字体</span>
+  <md-outlined-segmented-button-set aria-label="正文字体">
+    <md-outlined-segmented-button label="Aa" aria-label="无衬线" title="无衬线" data-font="sans" no-checkmark selected></md-outlined-segmented-button>
+    <md-outlined-segmented-button label="Aa" aria-label="衬线" title="衬线" data-font="serif" no-checkmark></md-outlined-segmented-button>
+  </md-outlined-segmented-button-set>
+</article-font-picker>
+
+<style>
+  article-font-picker {
+    display: grid;
+    justify-items: start;
+    gap: 6px;
+    margin-bottom: 16px;
+    color: var(--muted);
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 20px;
+  }
+
+  article-font-picker:not(:defined) { display: none; }
+
+  md-outlined-segmented-button-set {
+    align-items: center;
+    width: 120px;
+    height: 48px;
+  }
+
+  md-outlined-segmented-button {
+    --md-outlined-segmented-button-label-text-size: 17px;
+    --md-outlined-segmented-button-label-text-line-height: 24px;
+    --md-outlined-segmented-button-unselected-label-text-color: var(--muted);
+  }
+
+  [data-font="serif"] {
+    --md-outlined-segmented-button-label-text-font: var(--article-serif-font);
+  }
+</style>

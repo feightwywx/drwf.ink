@@ -70,7 +70,7 @@ const links = [
       ))}
     </nav>
     <div data-drawer-outline>
-      {outline?.length ? <ArticleOutline headings={outline} inDrawer /> : null}
+      {outline && <ArticleOutline headings={outline} inDrawer />}
     </div>
   </dialog>
 
@@ -85,6 +85,7 @@ const links = [
   import { swapFunctions } from "astro:transitions/client";
   import "@material/web/fab/fab.js";
   import "@material/web/ripple/ripple.js";
+  import "../blog/article-font";
 
   interface Section {
     heading: HTMLElement;
@@ -190,6 +191,7 @@ const links = [
           if (drawer.open) drawer.close();
           swapFunctions.deselectScripts(newDocument);
           newDocument.documentElement.dataset.theme = root.dataset.theme;
+          newDocument.documentElement.dataset.articleFont = root.dataset.articleFont;
           swapFunctions.swapRootAttributes(newDocument);
           swapFunctions.swapHeadElements(newDocument);
           swapFunctions.swapBodyElement(nextPage, page);

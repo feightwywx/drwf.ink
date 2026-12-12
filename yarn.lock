@@ -1277,6 +1277,13 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@shingchil/webfont@npm:1.0.4":
+  version: 1.0.4
+  resolution: "@shingchil/webfont@npm:1.0.4"
+  checksum: 10c0/544bd925af301afb1e1d6d5f713e014988723083685360e08f8dd6aeb17d69b0735402b2f1109472890404fb5630b83ab4e524dfdd1fba8af94807833f54dc52
+  languageName: node
+  linkType: hard
+
 "@tybys/wasm-util@npm:^0.10.3":
   version: 0.10.5
   resolution: "@tybys/wasm-util@npm:0.10.5"
@@ -1938,6 +1945,7 @@ __metadata:
     "@fortawesome/free-brands-svg-icons": "npm:^6.6.0"
     "@material/material-color-utilities": "npm:0.2.0"
     "@material/web": "file:vendor/material-web-7513f667.tgz"
+    "@shingchil/webfont": "npm:1.0.4"
     "@types/hast": "npm:^3.0.4"
     "@types/node": "npm:22"
     astro: "npm:6.4.8"

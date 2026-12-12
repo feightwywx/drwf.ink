@@ -1,4 +1,4 @@
-import type { AstroMarkdownOptions } from "@astrojs/markdown-remark";
+import type { AstroMarkdownOptions, RehypePlugin } from "@astrojs/markdown-remark";
 import type { Element, ElementContent, Properties, Root } from "hast";
 import rehypeRaw from "rehype-raw";
 import rehypeSlug from "rehype-slug";
@@ -10,6 +10,26 @@ function element(tagName: string, properties: Properties = {}, children: Element
 function text(value: string): ElementContent {
   return { type: "text", value };
 }
+
+function readingText(parent: Root | Element): string {
+  return parent.children.map((node) => {
+    if (node.type === "text") return node.value;
+    if (node.type === "element" && !["pre", "script", "style"].includes(node.tagName)) {
+      return readingText(node);
+    }
+    return "";
+  }).join(" ");
+}
+
+const rehypeReadingStats: RehypePlugin = () => (tree, file) => {
+  const prose = readingText(tree);
+  // Count CJK characters individually and count other words and numbers as units.
+  const separated = prose.replace(/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/gu, " $& ");
+  const wordCount = separated.match(/[\p{L}\p{N}][\p{L}\p{N}\p{M}]*/gu)?.length ?? 0;
+  const readingMinutes = Math.max(1, Math.ceil(wordCount / 300));
+
+  file.data.astro!.frontmatter!.readingStats = { wordCount, readingMinutes };
+};
 
 function previewImage(image: Element) {
   const { src, alt } = image.properties;
@@ -73,7 +93,7 @@ function rehypeArticle() {
 
 export const markdownOptions = {
   smartypants: false,
-  rehypePlugins: [rehypeRaw, rehypeSlug, rehypeArticle],
+  rehypePlugins: [rehypeRaw, rehypeSlug, rehypeReadingStats, rehypeArticle],
   shikiConfig: {
     themes: { light: "one-light", dark: "one-dark-pro" },
     defaultColor: false,
