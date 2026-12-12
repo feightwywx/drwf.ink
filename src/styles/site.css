@@ -92,6 +92,23 @@ svg { flex-shrink: 0; }
 }
 .route-progress[hidden] { display: none; }
 
+body[inert] .site { visibility: hidden; }
+body[inert]::before {
+  content: "";
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 3;
+  height: 4px;
+  background: var(--primary);
+}
+@media (prefers-reduced-motion: no-preference) {
+  body[inert]::before { animation: initial-progress 1.2s ease-in-out infinite; }
+}
+@keyframes initial-progress {
+  from { transform: translateX(-65%) scaleX(0.3); }
+  to { transform: translateX(65%) scaleX(0.3); }
+}
+
 .interaction-ripple {
   --md-ripple-hover-opacity: 0;
   --md-ripple-pressed-color: currentColor;
@@ -632,7 +649,7 @@ md-filled-tonal-button:not(:defined) { background: var(--tonal); color: var(--on
 .markdown hr { margin: 32px; border: 0; border-top: 1px solid color-mix(in srgb, var(--ink) 12%, transparent); }
 .markdown table { display: block; max-width: 100%; overflow-x: auto; border-collapse: collapse; }
 .markdown :is(th, td) { padding: 4px 8px; border: 1px solid var(--outline); text-align: start; }
-.markdown img { max-width: 100%; }
+.markdown img { max-width: 100%; height: auto; }
 
 code-block {
   position: relative;

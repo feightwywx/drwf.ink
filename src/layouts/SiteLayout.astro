@@ -44,6 +44,15 @@ const pageStyle = { ...coverTheme, ...(cover && { "--headline-cover-image": `url
     <ClientRouter fallback="animate" />
   </head>
   <body>
+    <script is:inline>
+      // Astro's router can intercept clicks before the page's other modules run.
+      if (document.readyState === "loading") {
+        document.body.inert = true;
+        document.addEventListener("DOMContentLoaded", () => {
+          document.body.inert = false;
+        }, { once: true });
+      }
+    </script>
     <md-linear-progress class="route-progress" indeterminate hidden aria-label="正在加载页面"></md-linear-progress>
     <Navigation outline={outline} />
     <div class="site" data-site-page transition:animate="fade" transition:name="site-page">

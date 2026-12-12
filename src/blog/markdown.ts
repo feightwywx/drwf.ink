@@ -2,6 +2,7 @@ import type { AstroMarkdownOptions, RehypePlugin } from "@astrojs/markdown-remar
 import type { Element, ElementContent, Properties, Root } from "hast";
 import rehypeRaw from "rehype-raw";
 import rehypeSlug from "rehype-slug";
+import sharp from "sharp";
 
 function element(tagName: string, properties: Properties = {}, children: ElementContent[] = []): Element {
   return { type: "element", tagName, properties, children };
@@ -34,8 +35,6 @@ const rehypeReadingStats: RehypePlugin = () => (tree, file) => {
 function previewImage(image: Element) {
   const { src, alt } = image.properties;
   if (typeof src !== "string") return image;
-  image.properties.loading ??= "lazy";
-  image.properties.decoding ??= "async";
   const figure = element("figure", {}, [element("a", { href: src }, [image])]);
   if (typeof alt === "string" && alt) {
     figure.children.push(element("figcaption", {}, [text(alt)]));
@@ -52,14 +51,24 @@ function copyButton() {
   return element("button", { type: "button", className: ["copy-code"], title: "复制代码", ariaLabel: "复制代码", hidden: true }, [svg]);
 }
 
-function rehypeArticle() {
+async function prepareImage(image: Element) {
+  const props = image.properties;
+  props.loading ??= "lazy";
+  props.decoding ??= "async";
+  if (typeof props.src !== "string" || !props.src.startsWith("/statics/blog/") || props.width || props.height) return;
+  const { width, height } = await sharp(`public${props.src}`).metadata();
+  props.width = width;
+  props.height = height;
+}
+
+const rehypeArticle: RehypePlugin = () => async (tree) => {
+  const images: Promise<void>[] = [];
   function decorate(parent: Root | Element) {
     parent.children = parent.children.map((node) => {
       if (node.type !== "element") return node;
 
       if (node.tagName === "img") {
-        node.properties.loading ??= "lazy";
-        node.properties.decoding ??= "async";
+        images.push(prepareImage(node));
       }
 
       if (/^h[1-6]$/.test(node.tagName) && typeof node.properties.id === "string") {
@@ -72,6 +81,7 @@ function rehypeArticle() {
 
       const [first] = node.children;
       if (node.tagName === "p" && node.children.length === 1 && first?.type === "element" && first.tagName === "img") {
+        images.push(prepareImage(first));
         return previewImage(first);
       }
 
@@ -88,8 +98,9 @@ function rehypeArticle() {
     }) as typeof parent.children;
   }
 
-  return decorate;
-}
+  decorate(tree);
+  await Promise.all(images);
+};
 
 export const markdownOptions = {
   smartypants: false,
