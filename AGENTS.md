@@ -9,7 +9,7 @@
 ## 文章与资源
 
 - `blog/` 是真实文章，不要私自改动。
-- 文章图片位于 `public/usr/uploads/`。提交该目录的图片时按 `.gitattributes` 走 Git LFS。
+- 文章图片位于 `public/statics/blog/`。提交该目录的图片时按 `.gitattributes` 走 Git LFS。
 
 ## 界面与 Figma
 
