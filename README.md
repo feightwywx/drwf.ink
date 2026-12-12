@@ -1,10 +1,63 @@
 # drwf.ink
 
-The personal site and Markdown blog of .direwolf. Astro builds the static pages in `dist/`.
+.direwolf 的个人站。包含：
 
-## Development
+- [x] 首页
+- [x] Blog
+- [ ] 摄影相册
+- [ ] 角色画廊
 
-Use Node.js 22.12 or newer and Yarn 4.5.1.
+## 特性
+
+- Material Design 3 设计
+- 统一且多变的色彩方案
+- 卡片跟随页面导航连续流转
+
+### 首页
+
+- 支持拼写的随机打字机Slogan
+- 个人简介
+- SNS链接
+- 项目链接
+
+### Blog
+
+- 博客总列表、分类列表、标签列表
+- 排版面向技术、生活和文学优化
+
+#### 写作流程
+
+安装插件，Obsidian 对接 Crocuta 后端，即可将 Obsidian 仓库推送到 Blog。
+
+#### Frontmatter 格式
+
+```yaml
+title: 致：好朋友布兰迪
+category: 随笔
+created: 2026-12-7 19:37:00
+modified: 2026-12-7 23:22:57
+tags:
+  - 短篇
+is_publish: true
+preferred_style:
+  font: serif
+```
+
+其中，可以通过 `preferred_style.font` 的 `sans` 或 `serif` 指定这篇文章优先选择非衬线或者衬线字体。
+
+#### 列表页简介
+
+使用 `<!-- more -->` 标签指定。
+
+#### 非公开文章
+
+指定 `is_publish` 为 `false` 的文章不会发布。可以用于非公开文章存档或草稿。
+
+## 开发环境
+
+### 前端
+
+确保安装 Node.js 22.12+。
 
 ```sh
 corepack yarn install --immutable
@@ -14,51 +67,55 @@ corepack yarn build
 corepack yarn start
 ```
 
-The files in `blog/` keep their numeric URLs, such as `/blog/39`. The first `<!-- more -->` marker in a post ends its list preview.
+本项目使用 Material Design Web Component 的一个 [Fork](https://github.com/feightwywx/material-web)。包存储在 `/vendor` 中。
 
-Set `is_publish: false` in a post's YAML frontmatter to exclude it from the generated site, including the blog list and category and tag archives. The field defaults to `true`.
+Blog 部分，本仓库在`/blog`中预置了一些文章，用于演示和测试用途。
 
-To suggest a default body font for an individual post, add this to its YAML frontmatter:
+### 后端
 
-```yaml
-preferred_style:
-  font: serif
+本项目使用 [Crocuta](https://github.com/feightwywx/crocuta) 作为统一后端处理博文、评论等内容。
+
+Crocuta 服务的连接信息在环境变量中配置：
+
+```env
+CROCUTA_URL=http://127.0.0.1:8000
+CROCUTA_TOKEN=your_token
 ```
 
-`font` accepts `serif` (Source Han Serif) or `sans` (the site default). A reader's saved font choice takes priority. Opening a post never changes that choice.
+为了评论IP的正确获取，还需要确保 Crocuta 后端正确配置了可信IP参数，如：
 
-## Local comment testing
+```env
+CROCUTA_FORWARDED_ALLOW_IPS=127.0.0.1,172.23.0.1
+```
 
-Run Crocuta with PostgreSQL and create a dedicated application with these `blog` grants. See `docs/permissions.md` in Crocuta for app and grant setup.
+本示例中的 `172.23.0.1` 为Docker网关IP，需要按实际情况修改。
 
-| Kind | Resource | Action |
-| --- | --- | --- |
-| `http` | `list_comments` | `invoke` |
-| `http` | `create_comment` | `invoke` |
-| `card` | `comment` | `read` |
-| `card` | `comment` | `create` |
+## 生产构建
 
-Set `CROCUTA_COMMENTS_URL` to the Crocuta origin (for example, `http://127.0.0.1:8000`) and `CROCUTA_COMMENTS_TOKEN` to the application credential in the ignored `.env.local` file or in the shell before running `corepack yarn dev` or `corepack yarn start`. Shell variables take precedence. Vite forwards the comment route with the credential. The built static site expects the same route to be forwarded by the host.
+在 Obsidian 中同步文章和图片后，执行「构建并部署博客」。
 
-The proxy forwards `User-Agent` and replaces `X-Forwarded-For` with the client connection address. Set `CROCUTA_FORWARDED_ALLOW_IPS` in the demo's Compose environment to the proxy address as seen by the Crocuta container. For a deployed site, configure the host proxy and Uvicorn's trusted proxy addresses in the same way.
+Crocuta 的 `blog-build` 任务从 GitHub 拉取本仓库指定版本的代码，从 Crocuta 获取要发布的文章和图片。构建完成后，执行器将 `dist/` 部署到生产环境。
 
-## Material Web
-
-The site uses the `feightwywx/material-web` fork. `vendor/material-web-7513f667.tgz` is an npm package built from [commit 7513f667](https://github.com/feightwywx/material-web/commit/7513f667486a2d37e089779d10ada87f6516e1ec).
-
-To refresh it, check out the desired commit of the fork in a separate clone and run `npm ci`, `npm run build`, and `npm pack` in a POSIX environment. Copy the archive into `vendor/` with the new commit in its filename, update the `@material/web` path in `package.json`, and run `corepack yarn install` to update `yarn.lock`.
+更新前端时，需要将代码推送到 GitHub，并将 Crocuta 数据库中 `blog-build` 任务包里的 `SITE_REVISION` 更新为对应的 Commit SHA。
 
 ## TODOs
 
-### Feature
+### Blog
 
+#### Feature
+
+- [x] 支持切换正文的无衬线字体和思源宋体
 - [x] 删除 Crocuta 的 `blog_article` 表中的哈希校验字段
 - [x] 通过 Rail 底部或 App Bar 右侧的图标按钮循环切换自动（跟随系统）、亮色、暗色，并记住选择
 - [x] 文章列表的分页器（设计稿+实现）
 - [x] 评论区首版（发表、显示和回复）
+- [ ] 站内搜索
+- [ ] 分享卡片
+- [ ] SEO
 
-### Animation & Design
+#### Animation & Design
 
+- [x] 优化文章页排版
 - [x] 文章详情页的category/tag条背景需要用surfaceContainerHighest（filledCard配色方案）
 - [x] 页面切换过程顶部浮动不定进度加载条（不影响页面布局）
 - [x] FAB从右边进入和离开屏幕的动画
