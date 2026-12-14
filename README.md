@@ -34,8 +34,8 @@
 ```yaml
 title: 致：好朋友布兰迪
 category: 随笔
-created: 2026-12-7 19:37:00
-modified: 2026-12-7 23:22:57
+created: "2026-12-07 19:37:00"
+modified: "2026-12-07 23:22:57"
 tags:
   - 短篇
 is_publish: true
