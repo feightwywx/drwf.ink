@@ -53,6 +53,16 @@ preferred_style:
 
 指定 `is_publish` 为 `false` 的文章不会发布。可以用于非公开文章存档或草稿。
 
+可在 frontmatter 中添加[文章密码](docs/article-password.md)。密码请用引号包裹，提示可省略。
+
+```yaml
+password:
+  pass: "0012"
+  hint: "四位数字"
+```
+
+加锁文章隐藏列表摘要。浏览器在本地比对并记住密码。密码和正文均可从网页源码读取，请勿用于保密。
+
 ## 开发环境
 
 ### 前端

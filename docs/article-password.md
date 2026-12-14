@@ -2,7 +2,7 @@
 
 密码锁是读者与作者之间的约定。浏览器直接比对密码，页面源码可以看到密码和正文，不适合发布机密内容。
 
-[桌面和手机锁屏设计稿](https://www.figma.com/design/gRA2cpj2PG1xjT51EfgeDs?node-id=232-1150)待确认，确认后开始实现。
+[桌面和手机锁屏设计稿](https://www.figma.com/design/gRA2cpj2PG1xjT51EfgeDs?node-id=232-1150)
 
 ## 作者如何设置
 

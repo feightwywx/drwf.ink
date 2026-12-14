@@ -17,10 +17,12 @@ export async function getPostPreviews() {
   posts.sort((a, b) => b.data.created.localeCompare(a.data.created));
 
   return Promise.all(posts.map(async (post) => {
+    const { password, ...metadata } = post.data;
+    if (password) return { id: post.id, ...metadata, preview: null };
     const [excerpt, remainder] = post.body?.split(/<!--\s*more\s*-->/, 2) ?? [];
     const summary = remainder !== undefined ? excerpt : null;
     const preview = summary ? (await processor.render(summary)).code : null;
-    return { id: post.id, ...post.data, preview };
+    return { id: post.id, ...metadata, preview };
   }));
 }
 

@@ -187,7 +187,13 @@ class ArticleComments extends HTMLElement {
 
   connectedCallback() {
     this.request = new AbortController();
-    setupComments(this, this.request.signal);
+    const { signal } = this.request;
+    const lock = this.closest(".post")?.querySelector("article-lock");
+    if (lock) {
+      lock.addEventListener("unlock", () => setupComments(this, signal), { once: true, signal });
+    } else {
+      setupComments(this, signal);
+    }
   }
 
   disconnectedCallback() {

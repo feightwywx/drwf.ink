@@ -11,6 +11,10 @@ export const collections = {
       created: z.string(),
       is_publish: z.boolean().default(true),
       modified: z.string().optional(),
+      password: z.object({
+        pass: z.string().min(1),
+        hint: z.string().optional(),
+      }).strict().optional(),
       preferred_style: z.object({
         font: z.enum(["sans", "serif"]).optional(),
       }).optional(),
