@@ -22,18 +22,13 @@ const { slug, password } = Astro.props;
 </article-lock>
 
 <script>
+  import { hasSavedPassword, passwordKey } from "../blog/article-password";
+  import { animateArticleUnlock } from "../blog/headline-motion";
+
   class ArticleLock extends HTMLElement {
     connectedCallback() {
-      const key = `drwf-article-password:${this.dataset.slug}`;
       const pass = this.dataset.pass!;
-      try {
-        const saved = localStorage.getItem(key);
-        if (saved === pass) {
-          this.unlock();
-          return;
-        }
-        if (saved !== null) localStorage.removeItem(key);
-      } catch { /* Storage is optional. */ }
+      if (hasSavedPassword(this)) return this.unlock();
 
       const form = this.querySelector("form")!;
       const input = this.querySelector("input")!;
@@ -53,7 +48,7 @@ const { slug, password } = Astro.props;
           if (motion) input.animate([0, -8, 7, -5, 3, 0].map(x => ({ transform: `translateX(${x}px)` })), 300);
           return;
         }
-        try { localStorage.setItem(key, pass); } catch { /* Read without remembering. */ }
+        try { localStorage.setItem(passwordKey(this), pass); } catch { /* Read without remembering. */ }
         form.inert = true;
         if (motion) {
           const shackle = this.querySelector(".shackle")!;
@@ -62,13 +57,8 @@ const { slug, password } = Astro.props;
           await form.animate({ opacity: [1, 0] }, { duration: 140, fill: "forwards" }).finished;
         }
         if (!this.isConnected) return;
-        const height = this.offsetHeight;
-        const headline = this.nextElementSibling!;
-        this.unlock();
-        if (motion && !location.hash) {
-          headline.animate({ minHeight: [height + "px", headline.clientHeight + "px"] },
-            { duration: 340, easing: "cubic-bezier(.2,0,0,1)" });
-        }
+        if (!motion || location.hash || !document.startViewTransition) return this.unlock();
+        animateArticleUnlock(this, () => this.unlock());
       };
     }
 

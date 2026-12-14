@@ -169,10 +169,13 @@ export function prepareHeadlineMotion(event: TransitionBeforePreparationEvent) {
   document.documentElement.toggleAttribute("data-headline-cover", covered);
   newDocument.documentElement.toggleAttribute("data-headline-cover", covered);
   if (!visible) return;
+  pendingCardScroll = direction === "to-card" && navigationType !== "traverse" ? after : undefined;
+  markHeadlinePair(before, after, beforeBounds);
+}
+
+function markHeadlinePair(before: Element, after: Element, beforeBounds: DOMRect) {
   before.setAttribute("data-headline-moving", "");
   after.setAttribute("data-headline-moving", "");
-  pendingCardScroll = direction === "to-card" && navigationType !== "traverse" ? after : undefined;
-
   const outgoing = markExtension(before);
   const incoming = markExtension(after);
   if (outgoing?.edge !== incoming?.edge) {
@@ -185,10 +188,29 @@ export function prepareHeadlineMotion(event: TransitionBeforePreparationEvent) {
   }
 }
 
+export function animateArticleUnlock(lock: HTMLElement, unlock: () => void) {
+  revision += 1;
+  clearMotion();
+  document.documentElement.dataset.headlineTransition = "unlock";
+  const headline = lock.parentElement!.querySelector("header.headline--article")!;
+  document.documentElement.setAttribute("data-headline-shared", "");
+  document.documentElement.toggleAttribute("data-headline-cover", headline.matches(".headline--covered"));
+  markHeadlinePair(lock, headline, lock.getBoundingClientRect());
+  const transition = document.startViewTransition(() => {
+    unlock();
+    positionHeadlineExtensions();
+  });
+  clearAfterTransition(transition.finished);
+}
+
 export function finishHeadlineMotion(event: TransitionBeforeSwapEvent) {
   if (!event.newDocument.documentElement.hasAttribute("data-headline-transition")) return;
+  clearAfterTransition(event.viewTransition.finished);
+}
+
+function clearAfterTransition(finished: Promise<unknown>) {
   const transitionRevision = revision;
-  void event.viewTransition.finished.then(() => {
+  void finished.then(() => {
     if (transitionRevision === revision) clearMotion();
   });
 }

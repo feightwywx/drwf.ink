@@ -59,6 +59,33 @@
   animation-duration: 180ms;
 }
 
+/* The moving pair supplies the rounded edge while the short card fills it. */
+[data-headline-transition="to-card"] .blog-card[data-headline-moving] {
+  border-radius: 0;
+  box-shadow: none;
+}
+
+[data-headline-transition="to-card"]::view-transition-new(headline-card) {
+  min-height: 100%;
+  object-fit: contain;
+  background: var(--surface-container-low);
+}
+
+/* Fade the empty lock surface over the shared cover, keeping title text at native size. */
+[data-headline-transition="unlock"]::view-transition-old(headline-card) {
+  visibility: visible;
+  mix-blend-mode: normal;
+  animation: unlock-fade var(--headline-duration) both;
+}
+
+[data-headline-transition="unlock"]::view-transition-new(headline-copy) {
+  animation: unlock-fade var(--headline-duration) reverse both;
+}
+
+@keyframes unlock-fade {
+  to { opacity: 0; }
+}
+
 [data-headline-transition] .mobile-app-bar { view-transition-name: headline-app-bar; }
 
 ::view-transition-group(headline-app-bar) { z-index: 4; animation: none; }

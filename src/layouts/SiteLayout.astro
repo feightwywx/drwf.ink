@@ -77,6 +77,7 @@ const pageStyle = { ...coverTheme, ...(cover && { "--headline-cover-image": `url
   import "@material/web/progress/linear-progress.js";
   import { finishHeadlineMotion, positionHeadlineExtensions, prepareHeadlineMotion, scrollToArticleCard } from "../blog/headline-motion";
   import { loadArticleBody, loadArticleShell } from "../blog/article-loading";
+  import { hasSavedPassword } from "../blog/article-password";
 
   const progress = document.querySelector<HTMLElement>(".route-progress")!;
   const loading = new Set<symbol>();
@@ -135,7 +136,11 @@ const pageStyle = { ...coverTheme, ...(cover && { "--headline-cover-image": `url
       event.signal.addEventListener("abort", hide, { once: true });
       try {
         await loadArticleShell(event, load);
-        if (!event.defaultPrevented && !event.signal.aborted) prepareHeadlineMotion(event);
+        if (event.defaultPrevented || event.signal.aborted) return;
+        // Pick the visible headline before the router captures the destination.
+        const lock = event.newDocument.querySelector<HTMLElement>("article-lock");
+        if (lock && hasSavedPassword(lock)) lock.remove();
+        prepareHeadlineMotion(event);
       } finally {
         event.signal.removeEventListener("abort", hide);
         hide();
