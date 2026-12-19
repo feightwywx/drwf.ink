@@ -4,6 +4,7 @@ import argparse
 import json
 import os
 import time
+from datetime import datetime
 from pathlib import Path
 from urllib.error import HTTPError
 from urllib.request import Request, urlopen
@@ -79,6 +80,10 @@ def main():
     print(f"作品 {photo_id}", flush=True)
     path = f"/api/photography/photos/{photo_id}"
     if args.command == "upload":
+        stat = file.stat()
+        created = getattr(stat, "st_birthtime", stat.st_ctime if os.name == "nt" else None)
+        if created is not None:
+            path += "?file_created_at=" + datetime.fromtimestamp(created).isoformat(timespec="seconds")
         request(path, "PUT", data, "image/jpeg")
     elif args.command == "edit":
         changes = {name: value or None for name in ("note", "location", "taken_at")

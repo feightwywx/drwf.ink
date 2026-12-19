@@ -22,7 +22,7 @@ photo-wall {
   }
   .card {
     overflow: hidden;
-    border-radius: 12px;
+    border-radius: var(--photo-radius, 12px);
     transform-origin: 50% 50%;
     transition: box-shadow 0.22s;
     outline-offset: -1px;
@@ -125,8 +125,8 @@ photo-wall {
   html[data-photography="wall"] .site {
     padding-top: 0;
   }
-  photo-wall .card {
-    border-radius: 7px;
+  html[data-photography] {
+    --photo-radius: 7px;
   }
 }
 @media (min-width: 900px) {
@@ -150,15 +150,18 @@ photo-viewer {
   background: #090a0c;
   color: var(--ink);
   letter-spacing: normal;
-  & > img {
-    display: block;
-    object-fit: contain;
+  .photo-stage {
+    container-type: size;
+    touch-action: pan-y;
+    flex: 1;
+    display: grid;
+    place-items: center;
     min-width: 0;
     min-height: 0;
-    flex: 1;
-    width: 100%;
-    height: 100%;
-    touch-action: pan-y;
+  }
+  .photo-stage img {
+    width: min(100cqw, 100cqh * var(--ratio));
+    height: min(100cqh, 100cqw / var(--ratio));
   }
   &.immersive {
     background: black;
@@ -317,4 +320,44 @@ photo-viewer {
       transform: rotate(180deg);
     }
   }
+}
+
+/* Use the full frame throughout the zoom, cropping it to the moving card. */
+::view-transition-group(photo-card) {
+  z-index: 3;
+  animation-duration: 360ms;
+  animation-timing-function: cubic-bezier(0.2, 0, 0, 1);
+}
+
+::view-transition-image-pair(photo-card) {
+  overflow: clip;
+  animation: photo-corners 360ms cubic-bezier(0.2, 0, 0, 1) both;
+}
+
+[data-photography="wall"]::view-transition-image-pair(photo-card) {
+  --start-radius: 0;
+  --end-radius: var(--photo-radius, 12px);
+}
+
+@keyframes photo-corners {
+  from {
+    border-radius: var(--start-radius, var(--photo-radius, 12px));
+  }
+  to {
+    border-radius: var(--end-radius, 0);
+  }
+}
+
+::view-transition-old(photo-card),
+::view-transition-new(photo-card) {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+[data-photography="detail"]::view-transition-old(photo-card),
+[data-photography="wall"]::view-transition-new(photo-card) {
+  visibility: hidden;
 }

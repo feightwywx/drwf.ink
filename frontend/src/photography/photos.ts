@@ -11,6 +11,7 @@ import sharp from "sharp";
 interface Photo {
   id: string;
   taken_at: string | null;
+  file_created_at: string | null;
   note: string | null;
   location: string | null;
   exif: {

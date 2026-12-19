@@ -79,6 +79,7 @@ const pageStyle = { ...coverTheme, ...(cover && { "--headline-cover-image": `url
   import "@material/web/progress/linear-progress.js";
   import { finishHeadlineMotion, positionHeadlineExtensions, prepareHeadlineMotion, scrollToArticleCard } from "../blog/headline-motion";
   import { loadArticleBody, loadArticleShell } from "../blog/article-loading";
+  import { preparePhotoMotion } from "../photography/motion";
   import { hasSavedPassword } from "../blog/article-password";
 
   const progress = document.querySelector<HTMLElement>(".route-progress")!;
@@ -149,6 +150,7 @@ const pageStyle = { ...coverTheme, ...(cover && { "--headline-cover-image": `url
         const lock = event.newDocument.querySelector<HTMLElement>("article-lock");
         if (lock && hasSavedPassword(lock)) lock.remove();
         prepareHeadlineMotion(event);
+        await preparePhotoMotion(event);
       } finally {
         event.signal.removeEventListener("abort", hide);
         hide();

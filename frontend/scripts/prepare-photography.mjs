@@ -1,4 +1,4 @@
-import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
+import { mkdir, readFile, rm, stat, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import sharp from "sharp";
 
@@ -29,15 +29,15 @@ async function prepare(id) {
   const directory = join(output, id);
   await mkdir(directory, { recursive: true });
   const image = sharp(data, { raw: { width, height, channels: 3 } });
-  const side = Math.min(800, width, height);
+  const side = Math.min(1024, width, height);
   await image
     .clone()
     .resize(side, side)
-    .webp({ quality: 84 })
+    .webp({ quality: 90, smartSubsample: true })
     .toFile(join(directory, "tile.webp"));
   await image
-    .resize(2560, 2560, { fit: "inside", withoutEnlargement: true })
-    .webp({ quality: 90 })
+    .resize(3840, 3840, { fit: "inside", withoutEnlargement: true })
+    .webp({ quality: 93, smartSubsample: true })
     .toFile(join(directory, "view.webp"));
   const base = "/statics/photography/" + id;
   return {
@@ -49,6 +49,16 @@ async function prepare(id) {
   };
 }
 
-for (const photo of photos) Object.assign(photo, await prepare(photo.id));
+for (const photo of photos) {
+  Object.assign(photo, await prepare(photo.id));
+  // Local manifests may omit this field. Crocuta always supplies it, even when null.
+  if (!photo.taken_at && !("file_created_at" in photo)) {
+    const { birthtime } = await stat(join(input, photo.id + ".jpg"));
+    if (birthtime.getTime() > 0) {
+      const local = new Date(birthtime.getTime() - birthtime.getTimezoneOffset() * 60000);
+      photo.file_created_at = local.toISOString().slice(0, 19);
+    }
+  }
+}
 await mkdir(".generated", { recursive: true });
 await writeFile(manifest, JSON.stringify(photos));

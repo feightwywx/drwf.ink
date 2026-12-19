@@ -8,7 +8,8 @@ export function getStaticPaths() {
 }
 const { index } = Astro.props;
 const photo = photos[index];
-const { taken_at, note, location, exif } = photo;
+const { note, location, exif } = photo;
+const date = photo.taken_at ?? photo.file_created_at;
 const values = [
   ["焦距", exif.focal_length_mm && `${exif.focal_length_mm} mm`],
   ["光圈", exif.f_number && `ƒ/${exif.f_number}`],
@@ -18,7 +19,9 @@ const values = [
 ---
 <SiteLayout title={title(index)} photography="detail">
   <photo-viewer style={await theme(photo)}>
-    <img src={photo.view_url} width={photo.width} height={photo.height} alt={title(index)} />
+    <div class="photo-stage" style={{ "--ratio": photo.width / photo.height }}>
+      <img src={photo.view_url} width={photo.width} height={photo.height} alt={title(index)} />
+    </div>
     <aside>
       <div class="grip"></div>
       <div class="tools">
@@ -32,16 +35,16 @@ const values = [
       </div>
       <div>
         <div class="when">
-          {taken_at ? <>{taken_at.slice(0,10).replaceAll("-", ".")}<time datetime={taken_at}>{taken_at.slice(11,19)}</time></> : "无拍摄日期"}
+          {date ? <>{date.slice(0,10).replaceAll("-", ".")}<time datetime={date}>{date.slice(11,19)}</time></> : "无拍摄日期"}
         </div>
         {note?.trim() && <div class="note">{note}</div>}
         {location?.trim() && <div class="note location"><Icon name="location" size={14} />{location}</div>}
       </div>
       <div class="technical">
-        {(exif.camera || exif.lens) ? <div>
+        {(exif.camera || exif.lens) && <div>
           {exif.camera && <div class="camera">{exif.camera}</div>}
           {exif.lens && <div class="lens">{exif.lens.replace(/^Fujifilm Fujinon /, "")}</div>}
-        </div> : !values.length && <div class="lens">未记录拍摄参数</div>}
+        </div>}
         {!!values.length && <div class="values">
           {values.map(([label, value]) => <div>{label}<strong>{value}</strong></div>)}
         </div>}

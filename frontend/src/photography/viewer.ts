@@ -10,7 +10,8 @@ customElements.define(
       const back = this.querySelector<HTMLAnchorElement>("[data-back]")!;
       const full = this.querySelector<HTMLButtonElement>("[data-full]")!;
       const toggle = this.querySelector<HTMLButtonElement>("[aria-expanded]")!;
-      const image = this.querySelector("img")!;
+      const stage = this.querySelector<HTMLElement>(".photo-stage")!;
+      const image = stage.querySelector("img")!;
       const panel = this.querySelector("aside")!;
       const expand = (open: boolean) => {
         toggle.setAttribute("aria-expanded", String(open));
@@ -58,7 +59,7 @@ customElements.define(
         },
         { signal },
       );
-      image.onclick = () => {
+      stage.onclick = () => {
         if (this.classList.contains("immersive")) leave();
       };
 
@@ -92,10 +93,10 @@ customElements.define(
       );
 
       let start: Touch | undefined;
-      image.ontouchstart = (event) => {
+      stage.ontouchstart = (event) => {
         start = event.touches.length === 1 ? event.touches[0] : undefined;
       };
-      image.ontouchend = (event) => {
+      stage.ontouchend = (event) => {
         if (!start) return;
         const end = event.changedTouches[0];
         const dx = end.clientX - start.clientX;

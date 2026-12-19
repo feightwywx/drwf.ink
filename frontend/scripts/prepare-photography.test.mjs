@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { randomUUID } from "node:crypto";
-import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { mkdtemp, readFile, rm, stat, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
@@ -16,22 +16,52 @@ test("prepare photography from oriented JPEGs, reject missing or damaged inputs,
   const input = join(cwd, "manifest.json");
   const output = join(cwd, ".generated/photography.json");
   const ids = [randomUUID(), randomUUID()];
-  await writeFile(input, JSON.stringify(ids.map((id) => ({ id, exif: {} }))));
+  await writeFile(
+    input,
+    JSON.stringify([
+      { id: ids[0], exif: {} },
+      { id: ids[1], exif: {}, file_created_at: null },
+    ]),
+  );
   assert.throws(prepare);
   const image = sharp({ create: { width: 90, height: 60, channels: 3, background: "blue" } });
-  await image.clone().withMetadata({ orientation: 6 }).jpeg().toFile(join(cwd, ids[0] + ".jpg"));
+  await image
+    .clone()
+    .withMetadata({ orientation: 6 })
+    .jpeg()
+    .toFile(join(cwd, ids[0] + ".jpg"));
   const second = join(cwd, ids[1] + ".jpg");
   await writeFile(second, "bad jpeg");
   assert.throws(prepare);
   await image.jpeg().toFile(second);
   prepare();
   const photos = JSON.parse(await readFile(output, "utf8"));
-  assert.deepEqual(photos.map(({ id }) => id), ids);
-  assert.deepEqual(photos.map(({ width, height }) => [width, height]), [[60, 90], [90, 60]]);
+  assert.deepEqual(
+    photos.map(({ id }) => id),
+    ids,
+  );
+  const { birthtime } = await stat(join(cwd, ids[0] + ".jpg"));
+  if (birthtime.getTime() > 0) {
+    assert.equal(
+      new Date(photos[0].file_created_at).getTime(),
+      Math.floor(birthtime.getTime() / 1000) * 1000,
+    );
+  }
+  assert.equal(photos[1].file_created_at, null);
+  assert.deepEqual(
+    photos.map(({ width, height }) => [width, height]),
+    [
+      [60, 90],
+      [90, 60],
+    ],
+  );
   for (const photo of photos) {
     for (const bins of Object.values(photo.histogram)) {
       assert.equal(bins.length, 256);
-      assert.equal(bins.reduce((sum, value) => sum + value), 5400);
+      assert.equal(
+        bins.reduce((sum, value) => sum + value),
+        5400,
+      );
     }
     for (const url of [photo.tile_url, photo.view_url]) {
       const meta = await sharp(await readFile(join(cwd, "public", url))).metadata();

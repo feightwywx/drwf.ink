@@ -94,7 +94,7 @@ python scripts/upload-photo.py build <UUID>
 
 手机保留完整照片，底部面板收起时显示操作与日期，展开后显示可选文字和底部参数。390 × 780 的参考高度为 108 / 368 px，预留安全区。短屏或长寄语让面板内部滚动，操作仍可达。
 
-照片链接按正常历史记录进入详情。切图使用相邻作品链接并替换当前详情历史项，支持左右键、左右滑动和首尾循环。只有一张时隐藏切图操作。切图时同时更新图片、深色主题、参数和直方图。
+照片链接按正常历史记录进入详情。照片墙与详情之间以当前照片作缩放过渡，减少动态效果时跳过。切图使用相邻作品链接并替换当前详情历史项，支持左右键、左右滑动和首尾循环。只有一张时隐藏切图操作。切图时同时更新图片、深色主题、参数和直方图。
 
 点击全屏按钮后，黑底上只留完整照片。点击照片或按 Esc 退出全屏，恢复原来的信息面板状态。普通详情下返回或按 Esc 回到照片墙并恢复滚动与焦点，直达详情时返回照片墙。
 
@@ -110,9 +110,10 @@ python scripts/upload-photo.py build <UUID>
 | --- | --- | --- |
 | `id` | UUID，导入脚本首次生成，重试复用 | 稳定详情地址与图片路径 |
 | `data` | `bytea`，作者指定的 JPEG 成图 | 仅构建任务按 ID 读取，原文件不进静态目录 |
-| `taken_at` | 可空 `timestamp without time zone`，来自相机本地拍摄时间，可手工更正 | 保持相机钟面时间，不推断时区或转成访客时区。无值时显示「无拍摄日期」 |
+| `taken_at` | 可空 `timestamp without time zone`，来自相机本地拍摄时间，可手工更正 | 保持相机钟面时间，不推断时区或转成访客时区。缺失时回退到原文件创建时间 |
+| `file_created_at` | 可空 `timestamp without time zone`，由上传端读取原文件创建时间 | 仅在拍摄时间为空时用于日期显示和排序。两者均缺失时显示「无拍摄日期」 |
 | `note`、`location` | 两个独立的可空 `text`，手动填写 | 按纯文本渲染，空白视为未填。位置不从 GPS 推断 |
-| `exif` | `jsonb`，只保留机身、镜头、焦距、光圈、曝光时间、ISO | 缺项不显示，全部缺失时显示「未记录拍摄参数」。有图仍可算直方图和主题色 |
+| `exif` | `jsonb`，只保留机身、镜头、焦距、光圈、曝光时间、ISO | 缺项不显示，全部缺失时底部只保留直方图 |
 
 导入端用 Pillow 解码验证实际 JPEG，读取 `DateTimeOriginal` 和允许公开的拍摄字段。曝光时间保留分数精度，焦距用毫米。不要把整段 EXIF、GPS、序列号、作者路径、内嵌预览或文件修改时间作为公开数据。直方图、主题色和缩略图可从成图重算，不存表。
 
@@ -122,10 +123,10 @@ python scripts/upload-photo.py build <UUID>
 
 | 请求 | 操作名 | 所需 Card 权限 | 行为 |
 | --- | --- | --- | --- |
-| `PUT /photos/{id}` | `import_photo` | `create`、`read` | 请求体为 `image/jpeg` 原始字节。保存后立即进入清单，返回单张元数据 |
+| `PUT /photos/{id}` | `import_photo` | `create`、`read` | 请求体为 `image/jpeg` 原始字节。可选查询参数 `file_created_at` 使用本地时间，例如 `2025-05-25T12:02:51`。保存后立即进入清单，返回单张元数据 |
 | `GET /photos/{id}` | `get_photo` | `read` | 供作者核对单张元数据，不返回成图字节 |
 | `PATCH /photos/{id}` | `edit_photo` | `update`、`read` | 仅更新显式提交的 `note`、`location`、`taken_at`，返回更新后的元数据 |
-| `GET /photos` | `list_photos` | `read` | 按 `taken_at DESC NULLS LAST, id ASC` 返回全部作品的元数据数组，不带图像字节 |
+| `GET /photos` | `list_photos` | `read` | 按 `COALESCE(taken_at, file_created_at) DESC NULLS LAST, id ASC` 返回全部作品的元数据数组，不带图像字节 |
 | `GET /photos/{id}/image` | `read_photo_image` | `read` | 按 UUID 读取成图，以 `image/jpeg` 返回。单张查询、修改或取图时 ID 不存在均返回 404 |
 
 **重复与冲突。** 用 `CardStore.create(..., record_id=id)` 创建。主键冲突时按 ID 读取并比较成图字节。完全相同则返回已有作品，保留人工修改。相同 ID、不同字节返回 409，上传命令停止，不触发构建。新 ID 视为新作品，不按文件名猜测覆盖关系。无效图片、未知编辑字段返回 422。PATCH 省略的字段保持原值，显式传 `null` 清空可选项。
@@ -193,10 +194,12 @@ GET  /task-runs/{run_id}
 
 ### 图片与主题
 
-- **只向公开目录写派生图。** 用现有 Sharp 按方向校正成图、转换到 sRGB，再编码为不带源元数据的 WebP。缩略图先试 800 px 正方形，详情图先试长边 2560 px，保持原比例且不放大小图。根据首批照片实际体积和高分屏效果再定。用 UUID 拼路径，禁止直接复用上传文件名。
+- **只向公开目录写派生图。** 用现有 Sharp 按方向校正成图、转换到 sRGB，再编码为不带源元数据的 WebP。缩略图最大 1024 px 正方形，详情图长边最大 3840 px，保持原比例且不放大小图。用 UUID 拼路径，禁止直接复用上传文件名。
 - **直方图取自完整成图。** 对校正后的全幅 RGB 分别统计 256 档，三条曲线共用最大值，首版沿用预览的 `(count / max) ** 0.48` 映射。生成清单保留通道计数，详情页构建时输出 SVG。一次处理一张，处理完释放像素缓冲，不让访客下载大图后再计算。
 - **取色跟随作品。** 用完整构图的小样在 Astro 构建侧调用已有的 Material Color Utilities。参考 `frontend/src/blog/cover-theme.ts` 的 Sharp 采样和暗色令牌。交互稿用 `QuantizerCelebi`、`Score` 和 `themeFromSourceColor`，博客现用 `QuantizerMap`，保留博客原算法。摄影只使用暗色方案，把重点色、信息栏表面色和文字色限定到当前详情。直方图通道色固定。对照花枝的冷蓝与旧墙的暖红检查效果。
 - **本地与生产分开。** 本地可用同一个准备脚本读取指定测试目录。忽略 `frontend/.generated/` 和 `frontend/public/statics/photography/`，不提交个人照片。每次准备都从空的摄影输出目录开始。本地未准备清单时仍能构建首页和博客。合法空清单不显示摄影入口，生成无作品的照片墙，详情和图片为零。生产取数失败、输入缺失或图片损坏必须让任务失败，不能当作空清单发布。
+
+上传命令读取本机文件创建时间，系统未提供时留空。准备脚本仅在本地清单省略 `file_created_at` 且无拍摄时间时读取输入文件的创建时间。构建任务显式保留空值，避免使用临时下载时间。已有旧版摄影表的环境需先备份、停服并执行 Crocuta 的 `scripts/add-photo-file-created-at.sql`，新库自动建表。
 
 ### 首次部署顺序
 
