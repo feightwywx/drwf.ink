@@ -24,6 +24,7 @@ customElements.define(
       const ratio = Number(image.getAttribute("width")) / Number(image.getAttribute("height"));
       const mobile = matchMedia("(width < 900px), (pointer: coarse) and (max-height: 500px)");
       const quiet = matchMedia("(prefers-reduced-motion: reduce)");
+      const FILL_ZOOM = 2;
       let zoom = 1,
         x = 0,
         y = 0,
@@ -39,7 +40,13 @@ customElements.define(
         const [w, h] = fit();
         return Math.max((this.clientWidth + 1) / w, (this.clientHeight + 1) / h);
       };
-      const scaleAt = (value: number) => (value === 1 ? 1 : cover() + value - 1);
+      const scaleAt = (value: number) => {
+        if (value <= 1) return 1;
+        const c = cover();
+        return value >= FILL_ZOOM ? c + value - FILL_ZOOM : 1 + (c - 1) * (value - 1);
+      };
+      const progressAt = (value: number) => clamp(value - 1, 0, 1);
+      const baseCenter = () => [stage.offsetLeft + stage.clientWidth / 2, stage.offsetTop + stage.clientHeight / 2] as const;
 
       const paint = (direct = false) => {
         const [w, h] = fit(),
@@ -49,8 +56,10 @@ customElements.define(
           dy = Math.max(0, (h * s - this.clientHeight) / 2);
         x = on ? clamp(x, -dx, dx) : 0;
         y = on ? clamp(y, -dy, dy) : 0;
-        const tx = x + (on ? (this.clientWidth - stage.clientWidth) / 2 : 0),
-          ty = y + (on ? (this.clientHeight - stage.clientHeight) / 2 : 0);
+        const [baseX, baseY] = baseCenter(),
+          progress = progressAt(zoom);
+        const tx = x + (this.clientWidth / 2 - baseX) * progress,
+          ty = y + (this.clientHeight / 2 - baseY) * progress;
         stage.classList.toggle("direct", direct);
         stage.classList.toggle("zoomed", on);
         image.style.transform = `translate(${tx}px, ${ty}px) scale(${s})`;
@@ -63,9 +72,15 @@ customElements.define(
       const magnify = (amount: number, cx: number, cy: number, direct = false, moveX = 0, moveY = 0) => {
         const z = clamp(amount, 1, 8),
           factor = scaleAt(z) / scaleAt(zoom),
-          from = zoom > 1 ? this : stage;
-        x = cx - this.clientWidth / 2 - (cx - moveX - from.clientWidth / 2 - x) * factor;
-        y = cy - this.clientHeight / 2 - (cy - moveY - from.clientHeight / 2 - y) * factor;
+          [baseX, baseY] = baseCenter(),
+          oldProgress = progressAt(zoom);
+        const oldCenterX = baseX + (this.clientWidth / 2 - baseX) * oldProgress + x,
+          oldCenterY = baseY + (this.clientHeight / 2 - baseY) * oldProgress + y;
+        const newCenterX = cx - (cx - moveX - oldCenterX) * factor,
+          newCenterY = cy - (cy - moveY - oldCenterY) * factor,
+          progress = progressAt(z);
+        x = newCenterX - (baseX + (this.clientWidth / 2 - baseX) * progress);
+        y = newCenterY - (baseY + (this.clientHeight / 2 - baseY) * progress);
         zoom = z;
         paint(direct);
       };
@@ -205,7 +220,6 @@ customElements.define(
             zoom * Math.exp(-event.deltaY * (event.deltaMode ? 0.04 : 0.002)),
             event.clientX,
             event.clientY,
-            true,
           );
         },
         { signal, passive: false },
@@ -270,6 +284,52 @@ customElements.define(
         (event) => {
           points.delete(event.pointerId);
           start = undefined;
+        },
+        { signal },
+      );
+
+      let press: { x: number; y: number; t: number; moved: boolean } | undefined;
+      const outsideImage = (clientX: number, clientY: number) => {
+        const rect = image.getBoundingClientRect();
+        return clientX < rect.left || clientX > rect.right || clientY < rect.top || clientY > rect.bottom;
+      };
+      this.addEventListener(
+        "pointerdown",
+        (event) => {
+          if (event.button !== 0) return;
+          press = { x: event.clientX, y: event.clientY, t: performance.now(), moved: false };
+        },
+        { signal },
+      );
+      this.addEventListener(
+        "pointermove",
+        (event) => {
+          if (press && Math.hypot(event.clientX - press.x, event.clientY - press.y) > 9) press.moved = true;
+        },
+        { signal },
+      );
+      this.addEventListener("pointercancel", () => (press = undefined), { signal });
+      this.addEventListener(
+        "click",
+        (event) => {
+          if (
+            event.defaultPrevented ||
+            leaving ||
+            event.metaKey ||
+            event.ctrlKey ||
+            event.shiftKey ||
+            event.altKey ||
+            !press ||
+            press.moved ||
+            Math.hypot(event.clientX - press.x, event.clientY - press.y) > 9 ||
+            performance.now() - press.t > 700 ||
+            (event.target !== this && event.target !== stage) ||
+            !outsideImage(event.clientX, event.clientY)
+          )
+            return;
+          event.preventDefault();
+          press = undefined;
+          back.click();
         },
         { signal },
       );
