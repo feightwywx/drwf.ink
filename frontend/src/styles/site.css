@@ -92,7 +92,7 @@ svg { flex-shrink: 0; }
 }
 .route-progress[hidden] { display: none; }
 
-body[inert] .site { visibility: hidden; }
+body[inert] site-navigation, body[inert] .site { visibility: hidden; }
 body[inert]::before {
   content: "";
   position: fixed;
