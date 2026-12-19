@@ -105,6 +105,12 @@ const pageStyle = { ...coverTheme, ...(cover && { "--headline-cover-image": `url
   }
 
   function fillArticle(target: HTMLElement, transition: Promise<void>) {
+    const lock = target.closest(".post")!.querySelector("article-lock");
+    if (lock) {
+      lock.addEventListener("unlock", () => fillArticle(target, transition), { once: true });
+      return;
+    }
+    target.setAttribute("aria-busy", "true");
     const request = new AbortController();
     bodyRequest = request;
     const hide = showProgress();

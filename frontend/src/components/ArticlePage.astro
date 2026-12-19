@@ -1,12 +1,12 @@
 ---
-import { render, type CollectionEntry } from "astro:content";
+import type { CollectionEntry } from "astro:content";
 import SiteLayout from "../layouts/SiteLayout.astro";
 import Headline from "./Headline.astro";
 import Tags from "./Tags.astro";
 import ArticleControls from "./ArticleControls.astro";
 import ArticleFontPicker from "./ArticleFontPicker.astro";
-import ArticleOutline from "./ArticleOutline.astro";
-import ArticleComments from "./ArticleComments.astro";
+import ArticleBody from "./ArticleBody.astro";
+import { renderArticle } from "../blog/posts";
 import ArticleLock from "./ArticleLock.astro";
 import { archiveHref } from "../blog/archives";
 import { getCoverTheme } from "../blog/cover-theme";
@@ -21,16 +21,13 @@ interface Props {
 }
 
 const { post, deferred = false } = Astro.props;
-const { Content, headings, remarkPluginFrontmatter } = await render(post);
-const { wordCount, readingMinutes } = remarkPluginFrontmatter.readingStats;
 const { category, cover, created, tags, title, password } = post.data;
 const coverTheme = cover ? await getCoverTheme(cover) : undefined;
-// Astro collects the leading hash link along with the heading text.
-const outline = headings.map((heading) => ({ ...heading, text: heading.text.replace(/^#/, "").trim() }));
+const article = password ? undefined : await renderArticle(post);
 const articleUrl = `/blog/${post.id}`;
 ---
 
-<SiteLayout title={title} noindex={!!password} coverTheme={coverTheme} cover={cover} outline={outline} articleFont={post.data.preferred_style?.font}>
+<SiteLayout title={title} noindex={!!password} coverTheme={coverTheme} cover={cover} outline={article?.outline} articleFont={post.data.preferred_style?.font}>
   <article class="post">
     {password && <ArticleLock slug={post.id} password={password} />}
     <Headline title={title} variant="article" cover={cover}>
@@ -42,23 +39,14 @@ const articleUrl = `/blog/${post.id}`;
       <Tags tags={tags} />
       <ArticleFontPicker />
     </div>
-    {deferred ? (
-      <div class="container post-content" data-article-load={articleUrl} aria-busy="true">
+    {deferred || !article ? (
+      <div class="container post-content" data-article-load={password ? `${articleUrl}/body.json` : articleUrl} aria-busy={!password}>
         <p class="visually-hidden" role="status">正在加载正文</p>
         <p data-article-load-error hidden>正文加载失败。<a href={articleUrl} data-astro-reload>重新加载文章</a></p>
         <noscript><p><a href={articleUrl}>阅读完整文章</a></p></noscript>
       </div>
     ) : (
-      <div class="container post-content post-content--with-outline" data-article-body>
-        <div class="markdown">
-          <p class="post-reading-stats">全文 {wordCount.toLocaleString("zh-CN")} 字，预计阅读 {readingMinutes} 分钟。</p>
-          <Content />
-        </div>
-        <aside class="post-outline">
-          <ArticleOutline headings={outline} />
-        </aside>
-        <ArticleComments slug={post.id} title={title} />
-      </div>
+      <ArticleBody post={post} article={article} />
     )}
   </article>
   <ArticleControls />

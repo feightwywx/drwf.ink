@@ -1,5 +1,5 @@
 import { createMarkdownProcessor } from "@astrojs/markdown-remark";
-import { getCollection } from "astro:content";
+import { getCollection, render, type CollectionEntry } from "astro:content";
 import { markdownOptions } from "./markdown";
 
 function getPublishedPosts() {
@@ -9,6 +9,13 @@ function getPublishedPosts() {
 export async function getArticlePaths() {
   const posts = await getPublishedPosts();
   return posts.map((post) => ({ params: { slug: post.id }, props: { post } }));
+}
+
+export async function renderArticle(post: CollectionEntry<"blog">) {
+  const article = await render(post);
+  // Astro collects the leading hash link along with the heading text.
+  const outline = article.headings.map(heading => ({ ...heading, text: heading.text.replace(/^#/, "").trim() }));
+  return { ...article, outline };
 }
 
 export async function getPostPreviews() {

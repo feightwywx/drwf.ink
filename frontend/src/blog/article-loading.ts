@@ -21,7 +21,9 @@ export async function loadArticleBody(target: HTMLElement, transition: Promise<v
   try {
     const response = await fetch(target.dataset.articleLoad!, { signal });
     if (!response.ok) throw new Error(`Article request failed: ${response.status}`);
-    const html = await response.text();
+    const { body: html, drawer } = target.dataset.articleLoad!.endsWith(".json")
+      ? await response.json()
+      : { body: await response.text() };
     await transition;
     if (signal.aborted || !target.isConnected) return;
 
@@ -30,6 +32,7 @@ export async function loadArticleBody(target: HTMLElement, transition: Promise<v
     const body = template.content.querySelector("[data-article-body]");
     if (!body) throw new Error("Article body missing");
 
+    if (drawer) document.querySelector("[data-drawer-outline]")!.innerHTML = drawer;
     target.replaceWith(body);
     if (location.hash) document.getElementById(decodeURIComponent(location.hash.slice(1)))?.scrollIntoView();
     document.dispatchEvent(new Event("article:body-ready"));

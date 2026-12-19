@@ -65,7 +65,6 @@ const { slug, password } = Astro.props;
     unlock() {
       this.remove();
       this.dispatchEvent(new Event("unlock"));
-      if (location.hash) document.getElementById(decodeURIComponent(location.hash.slice(1)))?.scrollIntoView();
     }
   }
 

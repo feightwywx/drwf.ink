@@ -1,0 +1,27 @@
+---
+import type { CollectionEntry } from "astro:content";
+import ArticleOutline from "./ArticleOutline.astro";
+import ArticleComments from "./ArticleComments.astro";
+import { renderArticle } from "../blog/posts";
+
+interface Props {
+  post: CollectionEntry<"blog">;
+  article: Awaited<ReturnType<typeof renderArticle>>;
+}
+
+const { post, article } = Astro.props;
+const { Content, outline, remarkPluginFrontmatter } = article;
+const { wordCount, readingMinutes } = remarkPluginFrontmatter.readingStats;
+const { title } = post.data;
+---
+
+<div class="container post-content post-content--with-outline" data-article-body>
+  <div class="markdown">
+    <p class="post-reading-stats">全文 {wordCount.toLocaleString("zh-CN")} 字，预计阅读 {readingMinutes} 分钟。</p>
+    <Content />
+  </div>
+  <aside class="post-outline">
+    <ArticleOutline headings={outline} />
+  </aside>
+  <ArticleComments slug={post.id} title={title} />
+</div>
