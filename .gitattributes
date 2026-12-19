@@ -1,1 +1,1 @@
-public/statics/blog/** filter=lfs diff=lfs merge=lfs -text
+frontend/public/statics/blog/** filter=lfs diff=lfs merge=lfs -text

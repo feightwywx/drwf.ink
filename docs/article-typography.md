@@ -75,7 +75,7 @@
 
 ## 断行与混排
 
-现有全局规则 `p { word-break: break-all; }` 会在行尾拆开英文单词。实施时在 [site.css](../src/styles/site.css) 中限定到 [ArticlePage.astro](../src/components/ArticlePage.astro) 的正文区域。必须直接覆盖段落上的规则，只改父容器无法覆盖它。
+现有全局规则 `p { word-break: break-all; }` 会在行尾拆开英文单词。实施时在 [site.css](../frontend/src/styles/site.css) 中限定到 [ArticlePage.astro](../frontend/src/components/ArticlePage.astro) 的正文区域。必须直接覆盖段落上的规则，只改父容器无法覆盖它。
 
 ```css
 /* 两种字体、所有屏宽均仅对正文顶层普通段落应用两端对齐 */

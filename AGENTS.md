@@ -2,15 +2,15 @@
 
 ## 开发与验证
 
-- 修改代码或文章内容后，按改动范围运行 `corepack yarn check` 和 `corepack yarn build`。涉及界面时核对桌面和手机。涉及文章时，用 `/blog/39` 检查标题锚点和代码块，用 `/blog/71` 检查正文插图和图片预览，用 `/blog/85` 检查随文章指定格式和衬线字体。
+- 修改代码或文章内容后，在 `frontend/` 下按改动范围运行 `corepack yarn check` 和 `corepack yarn build`。涉及界面时核对桌面和手机。涉及文章时，用 `/blog/39` 检查标题锚点和代码块，用 `/blog/71` 检查正文插图和图片预览，用 `/blog/85` 检查随文章指定格式和衬线字体。
 - 长任务分块进度维护到`PROGRESS.md`，整个长任务完成后清空文件。及时清理防止文件过大。
 - 只写必要代码：不要对正常不会出现的问题做判断，不要处理未来可能出现的异常
 - 问题已验证并开始处理新需求时，先把上一个需求的改动commit。
 
 ## 文章与资源
 
-- `blog/` 是用于静态构建测试的文章，生产流程中的文章应该从Crocuta服务抓取。不要私自改动文章。
-- 文章图片位于 `public/statics/blog/`。提交该目录的图片时按 `.gitattributes` 走 Git LFS。
+- `frontend/blog/` 是用于静态构建测试的文章，生产流程中的文章应该从Crocuta服务抓取。不要私自改动文章。
+- 文章图片位于 `frontend/public/statics/blog/`。提交该目录的图片时按 `.gitattributes` 走 Git LFS。
 
 ## 界面与 Figma
 

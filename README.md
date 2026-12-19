@@ -27,7 +27,7 @@
 
 #### 写作流程
 
-安装插件，Obsidian 对接 Crocuta 后端，即可将 Obsidian 仓库推送到 Blog。
+安装 [Obsidian 插件](obsidian-plugin/README.md)，Obsidian 对接 Crocuta 后端，即可将 Obsidian 仓库推送到 Blog。
 
 #### Frontmatter 格式
 
@@ -74,6 +74,7 @@ password:
 确保安装 Node.js 22.12+。
 
 ```sh
+cd frontend
 corepack yarn install --immutable
 corepack yarn dev
 corepack yarn check
@@ -81,15 +82,27 @@ corepack yarn build
 corepack yarn start
 ```
 
-本项目使用 Material Design Web Component 的一个 [Fork](https://github.com/feightwywx/material-web)。包存储在 `/vendor` 中。
+本项目使用 Material Design Web Component 的一个 [Fork](https://github.com/feightwywx/material-web)。包存储在 `frontend/vendor/` 中。
 
-Blog 部分，本仓库在`/blog`中预置了一些文章，用于演示和测试用途。
+Blog 部分，本仓库在 `frontend/blog/` 中预置了一些文章，用于演示和测试用途。
 
 ### 后端
 
 本项目使用 [Crocuta](https://github.com/feightwywx/crocuta) 作为统一后端处理博文、评论等内容。
 
-Crocuta 服务的连接信息在环境变量中配置：
+`crocuta-module/` 与 Crocuta 的 `crocuta/modules/blog/` 是[同一独立仓库](https://github.com/feightwywx/drwf.ink-crocuta-module) 的两个 Git 子模块。仅开发前端无需初始化子模块。
+
+```sh
+# 在网站仓库根目录初始化模块
+git submodule update --init crocuta-module
+
+# 或单独克隆到其他目录
+git clone https://github.com/feightwywx/drwf.ink-crocuta-module.git blog-module
+```
+
+模块更新后，需要在两个父仓库分别更新并提交子模块指针。
+
+前端开发时，在环境变量或 `frontend/.env.local` 中配置 Crocuta 服务的连接信息：
 
 ```env
 CROCUTA_URL=http://127.0.0.1:8000
@@ -108,9 +121,9 @@ CROCUTA_FORWARDED_ALLOW_IPS=127.0.0.1,172.23.0.1
 
 在 Obsidian 中同步文章和图片后，执行「构建并部署博客」。
 
-Crocuta 的 `blog-build` 任务从 GitHub 拉取本仓库指定版本的代码，从 Crocuta 获取要发布的文章和图片。构建完成后，执行器将 `dist/` 部署到生产环境。
+Crocuta 的 `blog-build` 任务从 GitHub 拉取本仓库指定版本的代码，从 Crocuta 获取要发布的文章和图片。构建完成后，执行器将任务输出的 `dist/` 部署到生产环境。
 
-更新前端时，需要将代码推送到 GitHub，并将 Crocuta 数据库中 `blog-build` 任务包里的 `SITE_REVISION` 更新为对应的 Commit SHA。
+首次切换到 `frontend/` 布局时，需用支持该目录的新版 `build_blog.py` 重新打包任务。更新前端时，需要将代码推送到 GitHub，并将 Crocuta 数据库中 `blog-build` 任务包里的 `SITE_REVISION` 更新为对应的 Commit SHA。
 
 ## TODOs
 

@@ -1,0 +1,3 @@
+[submodule "crocuta-module"]
+	path = crocuta-module
+	url = https://github.com/feightwywx/drwf.ink-crocuta-module.git

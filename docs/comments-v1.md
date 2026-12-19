@@ -13,7 +13,7 @@
 
 ### drwf.ink 前端
 
-- 在共用的 `src/components/ArticlePage.astro` 中接入评论区，放在正文末尾。直接打开文章和经站内切页延迟加载正文时，均在正文就绪后按当前文章加载评论。
+- 在共用的 `frontend/src/components/ArticlePage.astro` 中接入评论区，放在正文末尾。直接打开文章和经站内切页延迟加载正文时，均在正文就绪后按当前文章加载评论。
 - 按桌面和手机的发评、回复画面复用现有 Material Web 输入框、按钮与文章主题色。桌面端横排称呼、邮箱和网址，手机端纵排。[Figma 评论区](https://www.figma.com/design/gRA2cpj2PG1xjT51EfgeDs?node-id=164-751)
 - 一次读取该文章的全部评论，在前端根据回复关系组织列表。正文按纯文本渲染并保留换行，评论者称呼可链接到有效的 HTTP 或 HTTPS 网址。
 
