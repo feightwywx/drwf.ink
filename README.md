@@ -90,14 +90,14 @@ Blog 部分，本仓库在 `frontend/blog/` 中预置了一些文章，用于演
 
 本项目使用 [Crocuta](https://github.com/feightwywx/crocuta) 作为统一后端处理博文、评论等内容。
 
-`crocuta-module/` 与 Crocuta 的 `crocuta/modules/blog/` 是[同一独立仓库](https://github.com/feightwywx/drwf.ink-crocuta-module) 的两个 Git 子模块。仅开发前端无需初始化子模块。
+`crocuta-module/` 与 Crocuta 的 `crocuta/modules/drwf/` 是[同一独立仓库](https://github.com/feightwywx/drwf.ink-crocuta-module) 的两个 Git 子模块。博客代码位于子模块的 `blog/` 目录。仅开发前端无需初始化子模块。
 
 ```sh
 # 在网站仓库根目录初始化模块
 git submodule update --init crocuta-module
 
 # 或单独克隆到其他目录
-git clone https://github.com/feightwywx/drwf.ink-crocuta-module.git blog-module
+git clone https://github.com/feightwywx/drwf.ink-crocuta-module.git crocuta-module
 ```
 
 模块更新后，需要在两个父仓库分别更新并提交子模块指针。

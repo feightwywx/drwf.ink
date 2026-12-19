@@ -36,7 +36,7 @@ password:
 
 ## 实施步骤
 
-1. **Crocuta 保存字段。** 在 `crocuta/modules/blog/cards.py` 的 `BlogMetadata` 增加可选的 `password` 对象，包含必填的 `pass` 和可选的 `hint`。在 `api.py` 为 `blog_article` 注册可空的 `password jsonb` 列，旧文章默认为 NULL。沿用现有 Markdown 导入、导出、Obsidian 同步和构建取数流程，更新模型文档和测试。无需解锁接口。
+1. **Crocuta 保存字段。** 在 `crocuta-module/blog/cards.py` 的 `BlogMetadata` 增加可选的 `password` 对象，包含必填的 `pass` 和可选的 `hint`。在 `api.py` 为 `blog_article` 注册可空的 `password jsonb` 列，旧文章默认为 NULL。沿用现有 Markdown 导入、导出、Obsidian 同步和构建取数流程，更新模型文档和测试。无需解锁接口。
 2. **列表隐藏摘要。** 在 `frontend/src/content.config.ts` 声明同样的字段。在 `frontend/src/blog/posts.ts` 中对加锁文章跳过摘要提取。分页、分类和标签归档仍显示标题、日期、封面、分类及标签。
 3. **文章页切换显示状态。** 在 `ArticlePage.astro` 中将密码原值写入文章元素的 `data-` 属性，按纯文本显示提示。普通页和 shell 共用锁屏。保留现有静态 HTML 和延迟加载流程，锁定时默认隐藏阅读区域和导航大纲，避免正文闪现。解锁后显示原文章，正文就绪后再定位锚点、初始化评论。图片直链和评论接口仍公开。
 4. **按文章记忆密码。** 手动比对成功后，将密码原值写入 `localStorage`，键为 `drwf-article-password:{slug}`。再次进入时与页面中的密码比较，匹配则直接阅读，不匹配则删除该篇旧值并显示锁屏。只有手动输错才晃动输入框。浏览器禁用存储时仍可手动解锁。
