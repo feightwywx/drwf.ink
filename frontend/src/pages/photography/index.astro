@@ -7,7 +7,7 @@ import { photos, title, href } from "../../photography/photos";
     {photos.map((photo, i) => (
       <a class="tile" href={href(i)} aria-label={title(i)}>
         <span class="card">
-          <img src={photo.tile_url} alt="" loading={i < 4 ? "eager" : "lazy"} />
+          <img src={photo.tile_url} alt="" loading={i < 4 ? "eager" : "lazy"} decoding="async" />
           <span class="light"></span>
         </span>
       </a>

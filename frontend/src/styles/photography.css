@@ -22,6 +22,7 @@ photo-wall {
   }
   .card {
     overflow: hidden;
+    background: #1b1e24;
     border-radius: var(--photo-radius, 12px);
     transform-origin: 50% 50%;
     transition: box-shadow 0.22s;
@@ -29,6 +30,22 @@ photo-wall {
   }
   .card img {
     object-fit: cover;
+    transition: opacity 320ms ease-out;
+  }
+  .card.pending {
+    content-visibility: auto;
+  }
+  .card.pending img {
+    opacity: 0;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .card.pending::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(110deg, transparent 25%, #b4caff14 50%, transparent 75%);
+      animation: photo-shimmer 1.6s ease-in-out infinite;
+    }
   }
   .tracking .card {
     box-shadow:
@@ -62,11 +79,17 @@ photo-wall {
     );
   }
   @media (prefers-reduced-motion: reduce) {
-    .card {
+    .card,
+    .card img {
       transition: none;
     }
   }
 }
+@keyframes photo-shimmer {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(100%); }
+}
+
 html[data-photography] {
   color-scheme: dark;
   scrollbar-gutter: auto;

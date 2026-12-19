@@ -1,5 +1,17 @@
 import { navigate } from "astro:transitions/client";
 const quiet = matchMedia("(prefers-reduced-motion:reduce)");
+
+function showPreview(card: HTMLElement, signal: AbortSignal) {
+  const image = card.querySelector("img")!;
+  if (image.complete) return;
+
+  card.classList.add("pending");
+  const reveal = () => card.classList.remove("pending");
+  // Waiting for load before decode keeps offscreen images lazy.
+  image.addEventListener("load", () => image.decode().then(reveal, reveal), { once: true, signal });
+  image.addEventListener("error", reveal, { once: true, signal });
+}
+
 // Critical damping keeps velocity continuous when the pointer reverses.
 function dampedAxis() {
   let value = 0,
@@ -139,6 +151,7 @@ customElements.define(
     connectedCallback() {
       const { signal } = this.listeners;
       for (const tile of this.querySelectorAll<HTMLAnchorElement>(".tile")) {
+        showPreview(tile.querySelector<HTMLElement>(".card")!, signal);
         attachTilt(tile, this, signal);
         if (history.state?.photo === tile.pathname) {
           tile.focus({ preventScroll: true });

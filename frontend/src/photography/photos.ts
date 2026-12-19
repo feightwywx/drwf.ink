@@ -30,7 +30,10 @@ interface Photo {
 }
 
 const manifest = ".generated/photography.json";
+export const photoDate = (photo: Photo) => photo.taken_at ?? photo.file_created_at ?? "";
 export const photos: Photo[] = existsSync(manifest) ? JSON.parse(readFileSync(manifest, "utf8")) : [];
+photos.sort((a, b) => photoDate(b).localeCompare(photoDate(a)) || a.id.localeCompare(b.id));
+
 export const title = (index: number) => `摄影作品 · 第 ${index + 1} 张`;
 export const href = (index: number) => "/photography/" + photos[(index + photos.length) % photos.length].id;
 

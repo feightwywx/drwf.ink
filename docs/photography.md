@@ -54,15 +54,19 @@ python scripts/upload-photo.py build <UUID>
 
 | 入口 | 文件 | 行为 |
 | --- | --- | --- |
-| `/photography` | `src/pages/photography/index.astro` | 按清单顺序渲染正方形照片链接。只加载缩略图，首屏外懒加载 |
+| `/photography` | `src/pages/photography/index.astro` | 按日期从新到旧渲染正方形照片链接。只加载缩略图，首屏外懒加载 |
 | `/photography/{id}` | `src/pages/photography/[id].astro` | 由 `getStaticPaths` 生成独立静态页。直达和刷新都能打开，页面只携带当前作品和相邻链接 |
 | 交互与数据 | `src/photography/` | 分开处理构建期读取、取色、照片墙悬停、详情切换。浏览器不导入 Sharp 或私有清单 |
 
 在 `src/components/Navigation.astro` 的桌面 `md-navigation-rail` 和手机抽屉增加「摄影」，两个路由都归属该栏目。手机沿用 Blog 的 `md-top-app-bar` 标题样式、滚动行为和左侧整高 Drawer，标题只显示 `drwf.ink`。摄影页保留冷灰底色和蓝灰选中态，详情重点色跟随照片。
 
-在 `src/layouts/SiteLayout.astro` 输出摄影页标识，由 `src/styles/photography.css` 限定深色、页边距和可见控件。照片墙保留导航，隐藏主题切换和页脚。详情占满 `100dvh`，隐藏全站导航、页脚和回顶按钮。照片链接的可访问名称和详情页标题由前端按清单顺序生成，如「摄影作品 · 第 2 张」，不要求作者填写描述，作品地址始终使用 UUID。
+在 `src/layouts/SiteLayout.astro` 输出摄影页标识，由 `src/styles/photography.css` 限定深色、页边距和可见控件。照片墙保留导航，隐藏主题切换和页脚。详情占满 `100dvh`，隐藏全站导航、页脚和回顶按钮。照片链接的可访问名称和详情页标题由前端按照片墙顺序生成，如「摄影作品 · 第 2 张」，不要求作者填写描述，作品地址始终使用 UUID。
 
 当前 `Navigation.astro` 换页时保留导航实例，`syncPage` 只同步部分状态。沿用现有 `swapRootAttributes`，让页面标识随 HTML 更新，靠该标识控制常驻导航的样式。不要改写 `drwf-theme` 或用摄影深色覆盖用户的 `data-theme`。从浅色博客进入、刷新再返回，仍应恢复原来的主题和阅读字体。
+
+### 新版详情接入注意事项
+
+独立预览只用于确认详情页内的布局、信息卡和照片缩放拖动。预览中的摄影首页 tile 效果、卡片放大到整屏及返回时的过渡均与正式站不符，接入时保留正式站这两处现有实现。改动前后在桌面和手机对照检查照片墙、进入详情和返回原卡片，桌面另核对悬停效果。
 
 ### 照片墙与悬停
 
@@ -72,7 +76,7 @@ python scripts/upload-photo.py build <UUID>
 | 944 px | 3 | 280 px，间隔 8 px |
 | 390 px | 2 | 189 px，间隔 4 px，顶部使用手机栏 |
 
-用 CSS Grid 均分可用宽度，`aspect-ratio: 1` 和 `object-fit: cover` 居中裁切。以上数值是核对点。建议从 1100 px 起四列，窄于 900 px 跟随现有站点切到手机导航和两列，避免为预览另设一套导航断点。缩略图不叠加常驻文字。
+用 CSS Grid 均分可用宽度，`aspect-ratio: 1` 和 `object-fit: cover` 居中裁切。以上数值是核对点。建议从 1100 px 起四列，窄于 900 px 跟随现有站点切到手机导航和两列，避免为预览另设一套导航断点。缩略图不叠加常驻文字。加载时每张卡片独立显示冷灰色骨架和扫光，图片解码完成后用 320 ms 淡入。已加载的图片直接显示，开启减少动态效果时停用扫光和淡入。
 
 交互以最后一版本地预览为准。外层链接固定命中区域，内层照片、光晕和波点在同一透视平面上变换。
 
@@ -190,7 +194,7 @@ GET  /task-runs/{run_id}
 | 生成页面 | `frontend/src/photography/photos.ts` 读取生成清单，在 Astro 构建环境生成照片主题，向照片墙和详情路由提供同一排序 | 将完整的 `frontend/dist/` 复制到任务输出 `dist/`，包括 `photography/` 和 `statics/photography/`，不含原图、任务清单或凭证 |
 | 发布 | 在任务交出 `dist/` 前核对清单、页面和图片。执行器仍由 `scripts/task-runner.ps1` 调用 `scripts/publish-blog.py` | 仅在配置 `BlogPublishRoot` 时将整站发布到 `releases/<run-id>` 并切换 `current` |
 
-任务与前端共用上文的发布清单格式。`manifest.json` 是原样校验后的公开字段数组，文件名由 ID 推导。准备脚本输出的 `.generated/photography.json` 保留顺序，每项追加 `tile_url`、`view_url`、校正方向后的 `width`、`height` 和 `histogram`（`r`、`g`、`b` 各 256 个整数）。前端根据 `view_url` 读取本地展示图取色，按数组下标计算相邻作品。清单中不写入本地绝对路径。
+任务与前端共用上文的发布清单格式。`manifest.json` 是原样校验后的公开字段数组，文件名由 ID 推导。准备脚本输出的 `.generated/photography.json` 保留顺序，每项追加 `tile_url`、`view_url`、校正方向后的 `width`、`height` 和 `histogram`（`r`、`g`、`b` 各 256 个整数）。前端根据 `view_url` 读取本地展示图取色，按拍摄时间倒序排列，缺失时使用文件创建时间，两者都没有的排在最后。同一时间按 UUID 升序排列。照片墙、编号和相邻作品链接使用这个顺序。清单中不写入本地绝对路径。
 
 ### 图片与主题
 

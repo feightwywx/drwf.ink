@@ -1,7 +1,7 @@
 ---
 import SiteLayout from "../../layouts/SiteLayout.astro";
 import Icon from "../../components/Icon.astro";
-import { photos, title, href, theme, curves } from "../../photography/photos";
+import { photos, photoDate, title, href, theme, curves } from "../../photography/photos";
 
 export function getStaticPaths() {
   return photos.map(({ id }, index) => ({ params: { id }, props: { index } }));
@@ -9,7 +9,7 @@ export function getStaticPaths() {
 const { index } = Astro.props;
 const photo = photos[index];
 const { note, location, exif } = photo;
-const date = photo.taken_at ?? photo.file_created_at;
+const date = photoDate(photo);
 const values = [
   ["焦距", exif.focal_length_mm && `${exif.focal_length_mm} mm`],
   ["光圈", exif.f_number && `ƒ/${exif.f_number}`],
