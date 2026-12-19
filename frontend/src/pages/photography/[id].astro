@@ -10,52 +10,69 @@ const { index } = Astro.props;
 const photo = photos[index];
 const { note, location, exif } = photo;
 const date = photoDate(photo);
+const clock = date.length >= 19 ? date.slice(11, 19) : "";
+const hasGear = !!(exif.camera || exif.lens);
+const hasWords = !!(note?.trim() || location?.trim());
 const values = [
   ["焦距", exif.focal_length_mm && `${exif.focal_length_mm} mm`],
   ["光圈", exif.f_number && `ƒ/${exif.f_number}`],
   ["快门", exif.exposure_time && `${exif.exposure_time} s`],
   ["ISO", exif.iso],
 ].filter(([, value]) => value);
+const bare = !hasGear && !values.length;
 ---
 <SiteLayout title={title(index)} photography="detail">
-  <photo-viewer style={await theme(photo)}>
+  <photo-viewer
+    style={await theme(photo)}
+    class:list={[{ compact: !hasWords, bare, preenter: true }]}
+  >
     <div class="photo-stage" style={{ "--ratio": photo.width / photo.height }}>
-      <img src={photo.view_url} width={photo.width} height={photo.height} alt={title(index)} />
+      <img src={photo.view_url} width={photo.width} height={photo.height} alt={title(index)} draggable="false" />
     </div>
-    <aside>
-      <div class="grip"></div>
-      <div class="tools">
-        <a href="/photography" aria-label="返回照片墙" data-back data-astro-history="replace"><Icon name="arrowBack" /></a>
-        {photos.length > 1 && <>
-          <a href={href(index - 1)} rel="prev" aria-label="上一张" data-astro-history="replace"><Icon name="previous" /></a>
-          <a href={href(index + 1)} rel="next" aria-label="下一张" data-astro-history="replace"><Icon name="next" /></a>
-        </>}
-        <button aria-label="全屏" data-full><Icon name="fullscreen" /></button>
-        <button aria-label="展开或收起信息" aria-expanded="false"><Icon name="expand" /></button>
-      </div>
-      <div>
+    <nav class="photo-tools" aria-label="浏览照片">
+      <a href="/photography" aria-label="返回照片墙" data-back data-astro-history="replace"><Icon name="arrowBack" /></a>
+      {photos.length > 1 && <>
+        <a href={href(index - 1)} rel="prev" aria-label="上一张" data-astro-history="replace"><Icon name="previous" /></a>
+        <a href={href(index + 1)} rel="next" aria-label="下一张" data-astro-history="replace"><Icon name="next" /></a>
+      </>}
+    </nav>
+    <aside class="photo-info" aria-label="照片信息">
+      <div class="intro">
         <div class="when">
-          {date ? <>{date.slice(0,10).replaceAll("-", ".")}<time datetime={date}>{date.slice(11,19)}</time></> : "无拍摄日期"}
+          {date ? <>
+            <strong class="day">{date.slice(0, 10).replaceAll("-", ".")}</strong>
+            {clock && <time class="clock" datetime={date}>{clock}</time>}
+          </> : <strong class="day">无拍摄日期</strong>}
         </div>
-        {note?.trim() && <div class="note">{note}</div>}
-        {location?.trim() && <div class="note location"><Icon name="location" size={14} />{location}</div>}
+        <div class="words" hidden={!hasWords}>
+          {note?.trim() && <span class="note">{note}</span>}
+          {location?.trim() && <span class="location"><Icon name="location" size={14} />{location}</span>}
+        </div>
       </div>
-      <div class="technical">
-        {(exif.camera || exif.lens) && <div>
-          {exif.camera && <div class="camera">{exif.camera}</div>}
-          {exif.lens && <div class="lens">{exif.lens.replace(/^Fujifilm Fujinon /, "")}</div>}
-        </div>}
-        {!!values.length && <div class="values">
-          {values.map(([label, value]) => <div>{label}<strong>{value}</strong></div>)}
-        </div>}
-        <svg class="chart" role="img" aria-label="RGB 直方图" viewBox="-1 0 257 33" preserveAspectRatio="none">
-          {curves(photo.histogram).map((d, i) => (
-            <g color={["#ff7883", "#70ef9a", "#77adff"][i]}>
-              <path d={d + "V33H0Z"} fill="currentColor" fill-opacity=".35" />
-              <path d={d} fill="none" stroke="currentColor" stroke-width=".85" />
-            </g>
-          ))}
-        </svg>
+      <button class="toggle" type="button" aria-label="展开或收起信息" aria-expanded="false" aria-controls="photo-details">
+        <Icon name="expand" />
+      </button>
+      <div class="technical" id="photo-details">
+        <div class="device">
+          <span class="rule" aria-hidden="true" hidden={!hasGear}></span>
+          <div class="gear" hidden={!hasGear}>
+            {exif.camera && <div class="camera">{exif.camera}</div>}
+            {exif.lens && <div class="lens">{exif.lens.replace(/^Fujifilm Fujinon /, "")}</div>}
+          </div>
+          <span class="rule" aria-hidden="true" hidden={!values.length}></span>
+          <div class="values" hidden={!values.length}>
+            {values.map(([label, value]) => <div class="param"><strong>{value}</strong><span>{label}</span></div>)}
+          </div>
+          <span class="rule" aria-hidden="true" hidden={bare}></span>
+          <svg class="chart" role="img" aria-label="RGB 直方图" viewBox="-1 0 257 33" preserveAspectRatio="none">
+            {curves(photo.histogram).map((d, i) => (
+              <g color={["#ff7883", "#70ef9a", "#77adff"][i]}>
+                <path d={d + "V33H0Z"} fill="currentColor" fill-opacity=".35" />
+                <path d={d} fill="none" stroke="currentColor" stroke-width=".85" />
+              </g>
+            ))}
+          </svg>
+        </div>
       </div>
     </aside>
   </photo-viewer>
