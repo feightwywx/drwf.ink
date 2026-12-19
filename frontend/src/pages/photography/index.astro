@@ -1,0 +1,20 @@
+---
+import SiteLayout from "../../layouts/SiteLayout.astro";
+import { photos, title, href } from "../../photography/photos";
+---
+<SiteLayout title="摄影" photography="wall">
+  <photo-wall>
+    {photos.map((photo, i) => (
+      <a class="tile" href={href(i)} aria-label={title(i)}>
+        <span class="card">
+          <img src={photo.tile_url} alt="" loading={i < 4 ? "eager" : "lazy"} />
+          <span class="light"></span>
+        </span>
+      </a>
+    ))}
+    {!photos.length && <p>暂无摄影作品</p>}
+  </photo-wall>
+  <script>
+    import "../../photography/wall";
+  </script>
+</SiteLayout>

@@ -6,10 +6,12 @@ import "@fontsource/roboto/500.css";
 import "@fontsource-variable/manrope";
 import "../styles/site.css";
 import "../styles/headline-motion.css";
+import "../styles/photography.css";
 import Navigation from "../components/Navigation.astro";
 import type { CoverTheme } from "../blog/cover-theme";
 
 interface Props {
+  photography?: "wall" | "detail";
   title?: string;
   noindex?: boolean;
   coverTheme?: CoverTheme;
@@ -23,7 +25,7 @@ const pageStyle = { ...coverTheme, ...(cover && { "--headline-cover-image": `url
 ---
 
 <!doctype html>
-<html lang="zh-CN" data-article-font={articleFont} transition:animate="none" style={Object.keys(pageStyle).length ? pageStyle : undefined}>
+<html data-photography={Astro.props.photography} lang="zh-CN" data-article-font={articleFont} transition:animate="none" style={Object.keys(pageStyle).length ? pageStyle : undefined}>
   <head>
     <meta charset="UTF-8" />
     <script is:inline>
@@ -40,7 +42,7 @@ const pageStyle = { ...coverTheme, ...(cover && { "--headline-cover-image": `url
         document.documentElement.dataset.theme = "auto";
       }
     </script>
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content={Astro.props.photography ? "width=device-width, initial-scale=1.0, viewport-fit=cover" : "width=device-width, initial-scale=1.0"} />
     <title>{title ? `${title} · drwf.ink` : ".direwolf"}</title>
     {Astro.props.noindex && <meta name="robots" content="noindex" />}
     <ClientRouter fallback="animate" />

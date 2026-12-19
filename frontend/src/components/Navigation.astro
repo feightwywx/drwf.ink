@@ -1,5 +1,6 @@
 ---
 import type { MarkdownHeading } from "astro";
+import { photos } from "../photography/photos";
 import ArticleOutline from "./ArticleOutline.astro";
 import Icon from "./Icon.astro";
 import ThemeButton from "./ThemeButton.astro";
@@ -9,12 +10,14 @@ interface Props {
 }
 
 const { outline } = Astro.props;
-const path = Astro.url.pathname;
-const current = path === "/blog" || path.startsWith("/blog/") ? "blog" : "home";
-const links = [
+const section = Astro.url.pathname.split("/")[1];
+const current = section === "blog" || section === "photography" ? section : "home";
+const sections = [
   { id: "home", label: "首页", href: "/", icon: "home", outline: "homeOutline" },
   { id: "blog", label: "Blog", href: "/blog", icon: "book", outline: "bookOutline" },
+  { id: "photography", label: "摄影", href: "/photography", icon: "photo", outline: "photoOutline" },
 ] as const;
+const links = sections.filter(({ id }) => id !== "photography" || photos.length);
 ---
 
 <site-navigation data-site-section={current}>
@@ -26,7 +29,7 @@ const links = [
     <md-navigation-rail aria-label="站点导航" active-index={links.findIndex(link => link.id === current)}>
       {links.map(({ label, href, icon, outline }) => (
         <md-navigation-rail-item href={href}>
-          <span slot="active-icon"><Icon name={icon} /></span>
+          <span slot="active-icon">{icon === "photo" ? <img src="/photography-icon.svg" alt="" /> : <Icon name={icon} />}</span>
           <span slot="inactive-icon"><Icon name={outline} /></span>
           <span>{label}</span>
           <a slot="fallback" href={href}>{label}</a>
@@ -64,7 +67,7 @@ const links = [
     <nav class="drawer-links" aria-label="移动端导航">
       {links.map(({ id, label, href, icon, outline }) => (
         <a href={href} data-site-link={id} aria-current={id === current ? "page" : undefined}>
-          <Icon name={icon} class="nav-icon-active" />
+          {icon === "photo" ? <img src="/photography-icon.svg" alt="" class="nav-icon-active" /> : <Icon name={icon} class="nav-icon-active" />}
           <Icon name={outline} class="nav-icon-inactive" />
           {label}
           <md-ripple class="interaction-ripple"></md-ripple>
@@ -165,7 +168,7 @@ const links = [
         const scrolled = window.scrollY > 0;
         const blog = this.dataset.siteSection === "blog";
         fab.inert = !blog || !scrolled;
-        appBar.scrolled = blog && scrolled;
+        appBar.scrolled = this.dataset.siteSection !== "home" && scrolled;
         this.updateOutline(scrolled);
       };
       const schedule = () => {

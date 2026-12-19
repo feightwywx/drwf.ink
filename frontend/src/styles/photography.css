@@ -1,0 +1,320 @@
+photo-wall {
+  .tile {
+    aspect-ratio: 1;
+    position: relative;
+    min-width: 0;
+  }
+  .tile.lifting {
+    z-index: 1;
+  }
+  .tile.tracking {
+    z-index: 2;
+  }
+  .card,
+  .card img,
+  .light,
+  .light:after {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+  .card {
+    overflow: hidden;
+    border-radius: 12px;
+    transform-origin: 50% 50%;
+    transition: box-shadow 0.22s;
+    outline-offset: -1px;
+  }
+  .card img {
+    object-fit: cover;
+  }
+  .tracking .card {
+    box-shadow:
+      0 15px 32px #000b,
+      0 3px 9px #0007;
+    outline: 1px solid #fff6;
+  }
+  .light {
+    background: radial-gradient(
+      ellipse 65% 65% at var(--spot, 50% 50%),
+      #ffffff0e 0%,
+      #ffffff1c 26%,
+      #ffffff44 40%,
+      #ffffff68 46%,
+      #ffffff40 52%,
+      #ffffff17 63%,
+      transparent 85%
+    );
+    opacity: 0;
+  }
+  .light:after {
+    content: "";
+    background: radial-gradient(circle, #fff 1.4px, transparent 1.92px) center / 12px 12px;
+    mask-image: radial-gradient(
+      ellipse 65% 65% at var(--spot, 50% 50%),
+      transparent 9%,
+      #ffffff20 24%,
+      #ffffffea 45%,
+      #ffffff36 60%,
+      transparent 78%
+    );
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .card {
+      transition: none;
+    }
+  }
+}
+html[data-photography] {
+  color-scheme: dark;
+  scrollbar-gutter: auto;
+  scrollbar-width: none;
+  --surface: #0d0e10;
+  --surface-container-low: #101113;
+  --surface-container: #101113;
+  --ink: #f1f1f3;
+  --muted: #b7bbc3;
+  --tonal: #39465f;
+  --on-tonal: #dce6ff;
+  --primary: #abc7ff;
+  .site-footer,
+  .theme-button {
+    display: none;
+  }
+  .repository-link:not(:hover) {
+    background: #30343c;
+    color: white;
+  }
+}
+html[data-photography="detail"] {
+  background: #090a0c;
+  overflow: hidden;
+  site-navigation {
+    display: none;
+  }
+  .site {
+    margin: 0;
+    padding: 0;
+  }
+}
+photo-wall {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px;
+  overflow: clip;
+  isolation: isolate;
+  .tile {
+    scroll-margin-top: 68px;
+  }
+  .tile:focus-visible {
+    outline: 2px solid white;
+    outline-offset: -3px;
+    z-index: 3;
+  }
+  .tile:focus-visible .card {
+    outline: 2px solid white;
+    outline-offset: -3px;
+  }
+  p {
+    padding: 24px;
+  }
+}
+@media (width < 900px) {
+  html[data-photography="wall"] .site {
+    padding-top: 0;
+  }
+  photo-wall .card {
+    border-radius: 7px;
+  }
+}
+@media (min-width: 900px) {
+  html[data-photography="wall"] .site {
+    padding: 8px 8px 8px 0;
+  }
+  photo-wall {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+}
+@media (min-width: 1100px) {
+  photo-wall {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+photo-viewer {
+  display: flex;
+  height: 100dvh;
+  background: #090a0c;
+  color: var(--ink);
+  letter-spacing: normal;
+  & > img {
+    display: block;
+    object-fit: contain;
+    min-width: 0;
+    min-height: 0;
+    flex: 1;
+    width: 100%;
+    height: 100%;
+    touch-action: pan-y;
+  }
+  &.immersive {
+    background: black;
+  }
+  &.immersive aside {
+    display: none;
+  }
+  &.immersive img {
+    outline: none;
+    cursor: zoom-out;
+  }
+  aside {
+    width: 244px;
+    flex: none;
+    background: var(--surface);
+    overflow: auto;
+    scrollbar-width: thin;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    overflow-wrap: anywhere;
+  }
+  aside > * {
+    flex: none;
+  }
+  .tools,
+  .tools > *,
+  .when,
+  .values div {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .tools {
+    position: sticky;
+    top: 0;
+    background: var(--surface);
+    z-index: 1;
+  }
+  .tools > * {
+    width: 40px;
+    height: 40px;
+    background: none;
+    border: none;
+    padding: 0;
+    border-radius: 50%;
+    justify-content: center;
+    color: inherit;
+    cursor: pointer;
+  }
+  .tools > :hover,
+  [data-back] {
+    background: var(--tonal);
+  }
+  .tools [aria-expanded],
+  .grip {
+    display: none;
+  }
+  .when {
+    color: var(--primary);
+    font: 600 18px/26px var(--heading-font);
+  }
+  time,
+  .note,
+  .lens {
+    color: var(--muted);
+    font:
+      12px/18px Roboto,
+      sans-serif;
+  }
+  .note {
+    margin-top: 6px;
+    white-space: pre-wrap;
+  }
+  .location {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .location svg {
+    color: var(--primary);
+    fill-rule: evenodd;
+  }
+  .technical {
+    margin-top: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .chart {
+    width: min(202px, 100%);
+    height: 33px;
+    align-self: center;
+    background: #08090a;
+    border-radius: 6px;
+    isolation: isolate;
+  }
+  .chart g {
+    mix-blend-mode: screen;
+  }
+  .camera {
+    font: 600 15px/22px var(--heading-font);
+  }
+  .values div {
+    font-size: 13px;
+    line-height: 22px;
+    color: var(--muted);
+  }
+  .values strong {
+    color: var(--ink);
+    font: 600 14px/22px var(--heading-font);
+  }
+}
+@media (width < 900px) and (orientation: portrait) {
+  photo-viewer {
+    flex-direction: column;
+    aside {
+      width: 100%;
+      height: calc(108px + env(safe-area-inset-bottom));
+      padding: 10px 24px env(safe-area-inset-bottom);
+      gap: 10px;
+      border-radius: 22px 22px 0 0;
+    }
+    .grip {
+      display: block;
+      margin: 0 auto;
+      width: 32px;
+      height: 4px;
+      border-radius: 4px;
+      background: var(--divider);
+    }
+    .tools [aria-expanded] {
+      display: flex;
+      color: var(--primary);
+    }
+    .when {
+      justify-content: center;
+      font-size: 16px;
+      gap: 10px;
+    }
+    .note {
+      text-align: center;
+    }
+    .location {
+      justify-content: center;
+    }
+    &:not(.expanded) :is(.technical, .note) {
+      display: none;
+    }
+    &.expanded aside {
+      height: min(calc(368px + env(safe-area-inset-bottom)), 70dvh);
+      padding-bottom: calc(20px + env(safe-area-inset-bottom));
+    }
+    &.expanded [aria-expanded] svg {
+      transform: rotate(180deg);
+    }
+  }
+}

@@ -36,3 +36,6 @@ yarn-error.log*
 yalc.lock
 
 /frontend/.yarn/install-state.gz
+
+/frontend/.generated/
+/frontend/public/statics/photography/
