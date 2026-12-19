@@ -975,15 +975,15 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@material/web@file:vendor/material-web-579f6b2e.tgz::locator=drwf.ink%40workspace%3A.":
+"@material/web@file:vendor/material-web-66cc0d8f.tgz::locator=drwf.ink%40workspace%3A.":
   version: 2.5.0
-  resolution: "@material/web@file:vendor/material-web-579f6b2e.tgz#vendor/material-web-579f6b2e.tgz::hash=f1b68c&locator=drwf.ink%40workspace%3A."
+  resolution: "@material/web@file:vendor/material-web-66cc0d8f.tgz#vendor/material-web-66cc0d8f.tgz::hash=079b8d&locator=drwf.ink%40workspace%3A."
   dependencies:
     "@lit/context": "npm:^1.1.6"
     lit: "npm:^2.8.0 || ^3.0.0"
     safevalues: "npm:^1.2.0"
     tslib: "npm:^2.4.0"
-  checksum: 10c0/dd1ff28f09184b382732659b2a23648f23d87a376b8b8e2d19b2744c8a3377d59f9b930bd04c434649ade42e75c825eaf43666540817cb238834d2aa8d93a24e
+  checksum: 10c0/85728514a76f44c4d39f23db54546d27a24d5128b259031e73a448634c656eca3ef1bb404bc2d32509271848897f2481f8b6192ea1f4f67f7570c9cff353110d
   languageName: node
   linkType: hard
 
@@ -1952,7 +1952,7 @@ __metadata:
     "@fontsource/roboto-mono": "npm:^5.3.1"
     "@fortawesome/free-brands-svg-icons": "npm:^6.6.0"
     "@material/material-color-utilities": "npm:0.2.0"
-    "@material/web": "file:vendor/material-web-579f6b2e.tgz"
+    "@material/web": "file:vendor/material-web-66cc0d8f.tgz"
     "@shingchil/webfont": "npm:1.0.4"
     "@types/hast": "npm:^3.0.4"
     "@types/node": "npm:22"
