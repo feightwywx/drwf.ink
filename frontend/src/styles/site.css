@@ -749,17 +749,41 @@ image-preview figcaption { margin-top: 8px; font-size: 14px; font-weight: 500; l
     --md-navigation-rail-inactive-label-color: var(--muted);
     flex: 1 0 auto;
   }
-  md-navigation-rail-item { margin-block: -4px; }
+  md-navigation-rail-item {
+    --md-ripple-hover-opacity: 0;
+    --md-ripple-pressed-opacity: 0;
+    position: relative;
+    isolation: isolate;
+    margin-block: -4px;
+  }
   md-navigation-rail-item span { pointer-events: none; }
-  md-navigation-rail-item [slot$="-icon"] {
-    display: grid;
-    place-items: center;
-    flex-shrink: 0;
+  md-navigation-rail-item::before, md-navigation-rail-item [slot="inactive-icon"] {
     width: 56px;
     height: 32px;
     border-radius: 16px;
   }
-  md-navigation-rail-item [slot="active-icon"] { background: var(--tonal); }
+  /* Keep the indicator mounted while the rail swaps the two icon slots. */
+  md-navigation-rail-item::before {
+    content: "";
+    position: absolute;
+    top: 6px;
+    z-index: -1;
+    background: var(--tonal);
+    opacity: 0;
+    transform: scaleX(0);
+    transition: transform 210ms cubic-bezier(0.2, 0, 0, 1), opacity 150ms;
+  }
+  md-navigation-rail-item[active]::before { opacity: 1; transform: scaleX(1); }
+  md-navigation-rail-item [slot="inactive-icon"] {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    transition: background-color 160ms;
+  }
+  md-navigation-rail-item:hover [slot="inactive-icon"] {
+    background: color-mix(in srgb, currentColor 8%, transparent);
+  }
+  md-navigation-rail-item [slot="active-icon"] { display: grid; }
   md-navigation-rail-item:not(:defined) span { display: none; }
   .navigation-rail .repository-link {
     position: relative;
@@ -828,6 +852,7 @@ image-preview figcaption { margin-top: 8px; font-size: 14px; font-weight: 500; l
 
 @media (prefers-reduced-motion: reduce) {
   body, .navigation-rail, .navigation-rail .repository-link,
+  md-navigation-rail-item::before, md-navigation-rail-item [slot="inactive-icon"],
   .drawer-links a, .blog-card, .blog-card--cover::before, .archive-chip, .back-to-top { transition: none; }
   .interaction-ripple { display: none; }
   .route-progress {
