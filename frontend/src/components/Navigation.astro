@@ -18,25 +18,27 @@ const links = [
 ---
 
 <site-navigation data-site-section={current}>
-  <nav class="navigation-rail" aria-label="站点导航">
+  <div class="navigation-rail">
     <a class="repository-link" href="https://github.com/feightwywx/drwf.ink" aria-label="GitHub 源代码">
       <Icon name="github" size={21} />
       <md-ripple class="interaction-ripple"></md-ripple>
     </a>
-    {links.map(({ id, label, href, icon, outline }) => (
-      <a href={href} data-site-link={id} aria-current={id === current ? "page" : undefined}>
-        <span class="rail-indicator">
-          <Icon name={icon} class="nav-icon-active" />
-          <Icon name={outline} class="nav-icon-inactive" />
-        </span>
-        <span>{label}</span>
-      </a>
-    ))}
-    <ThemeButton />
-  </nav>
+    <md-navigation-rail aria-label="站点导航" active-index={links.findIndex(link => link.id === current)}>
+      {links.map(({ label, href, icon, outline }) => (
+        <md-navigation-rail-item href={href}>
+          <span slot="active-icon"><Icon name={icon} /></span>
+          <span slot="inactive-icon"><Icon name={outline} /></span>
+          <span>{label}</span>
+          <a slot="fallback" href={href}>{label}</a>
+        </md-navigation-rail-item>
+      ))}
+      <ThemeButton position="bottom" />
+    </md-navigation-rail>
+  </div>
 
-  <header class="mobile-app-bar">
+  <md-top-app-bar class="mobile-app-bar">
     <button
+      slot="navigation"
       class="icon-button"
       type="button"
       aria-label="打开导航"
@@ -47,9 +49,9 @@ const links = [
       <Icon name="menu" />
       <md-ripple></md-ripple>
     </button>
-    <span>drwf.ink</span>
-    <ThemeButton />
-  </header>
+    <span slot="title">drwf.ink</span>
+    <ThemeButton position="actions" />
+  </md-top-app-bar>
   <dialog id="mobile-navigation" class="navigation-drawer" aria-label="站点导航">
     <div class="drawer-toolbar">
       <form method="dialog">
@@ -84,6 +86,9 @@ const links = [
 <script>
   import { swapFunctions } from "astro:transitions/client";
   import "@material/web/fab/fab.js";
+  import "@material/web/labs/navigationrail/navigation-rail.js";
+  import "@material/web/labs/navigationrail/navigation-rail-item.js";
+  import "@material/web/labs/topappbar/top-app-bar.js";
   import "@material/web/ripple/ripple.js";
   import "../blog/article-font";
 
@@ -101,13 +106,15 @@ const links = [
     connectedCallback() {
       const drawer = this.querySelector("dialog");
       const opener = this.querySelector<HTMLButtonElement>("[data-open-navigation]");
-      const appBar = this.querySelector(".mobile-app-bar");
+      const appBar = this.querySelector("md-top-app-bar");
       const fab = this.querySelector<HTMLElement>(".back-to-top");
       const button = fab?.querySelector("md-fab");
       if (!drawer || !opener || !appBar || !fab || !button) return;
 
       this.listeners = new AbortController();
       const { signal } = this.listeners;
+      // The current route owns selection, including when a link opens in a new tab.
+      this.addEventListener("navigation-rail-item-interaction", event => event.stopPropagation(), { capture: true, signal });
 
       const themes = [
         { mode: "auto", label: "自动（跟随系统）" },
@@ -158,7 +165,7 @@ const links = [
         const scrolled = window.scrollY > 0;
         const blog = this.dataset.siteSection === "blog";
         fab.inert = !blog || !scrolled;
-        appBar.classList.toggle("mobile-app-bar--scrolled", blog && scrolled);
+        appBar.scrolled = blog && scrolled;
         this.updateOutline(scrolled);
       };
       const schedule = () => {
@@ -209,6 +216,8 @@ const links = [
 
     private syncPage(nextNavigation: HTMLElement) {
       this.dataset.siteSection = nextNavigation.dataset.siteSection;
+      this.querySelector("md-navigation-rail")!.activeIndex =
+        Number(nextNavigation.querySelector("md-navigation-rail")!.getAttribute("active-index"));
       for (const link of this.querySelectorAll<HTMLElement>("[data-site-link]")) {
         if (link.dataset.siteLink === this.dataset.siteSection) link.setAttribute("aria-current", "page");
         else link.removeAttribute("aria-current");

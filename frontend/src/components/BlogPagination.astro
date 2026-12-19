@@ -1,6 +1,5 @@
 ---
 import { pageHref } from "../blog/pagination";
-import Icon from "./Icon.astro";
 
 interface Props {
   base: string;
@@ -9,33 +8,31 @@ interface Props {
 }
 
 const { base, currentPage, totalPages } = Astro.props;
-const items = [
-  { page: currentPage - 1, label: "上一页", arrow: "prev" },
-  ...Array.from({ length: totalPages }, (_, index) => ({ page: index + 1, label: `第 ${index + 1} 页`, arrow: undefined })),
-  { page: currentPage + 1, label: "下一页", arrow: "next" },
-];
 ---
 
-<nav class="blog-pagination" aria-label="文章分页">
-  {items.map(({ page, label, arrow }) => {
-    const current = page === currentPage;
-    const disabled = page < 1 || page > totalPages;
-    const Control = disabled ? "button" : current ? "span" : "a";
-    return (
-      <Control
-        class:list={["pagination-item", arrow && "pagination-arrow"]}
-        href={disabled || current ? undefined : pageHref(base, page)}
-        rel={disabled ? undefined : arrow}
-        type={disabled ? "button" : undefined}
-        disabled={disabled || undefined}
-        aria-label={label}
-        aria-current={current ? "page" : undefined}
-      >
-        <span class="pagination-item-face">
-          {arrow ? <Icon name="arrowBack" class={arrow === "next" ? "pagination-next-icon" : undefined} /> : page}
-        </span>
-        {!current && !disabled && <md-ripple class="interaction-ripple"></md-ripple>}
-      </Control>
-    );
-  })}
-</nav>
+<md-pagination
+  class="blog-pagination"
+  page={currentPage}
+  total={totalPages}
+  data-base={base}
+  label="文章分页"
+  previous-label="上一页"
+  next-label="下一页"
+  page-label="第 {page} 页"
+>
+  <nav aria-label="文章分页">
+    {Array.from({ length: totalPages }, (_, index) => index + 1).map(page => (
+      <a href={pageHref(base, page)} aria-current={page === currentPage ? "page" : undefined}>{page}</a>
+    ))}
+  </nav>
+</md-pagination>
+
+<script>
+  import "@material/web/labs/pagination/pagination.js";
+  import { pageHref } from "../blog/pagination";
+
+  document.addEventListener("astro:page-load", () => {
+    const pagination = document.querySelector("md-pagination");
+    if (pagination) pagination.getPageHref = page => pageHref(pagination.dataset.base!, page);
+  });
+</script>
