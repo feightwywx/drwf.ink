@@ -120,6 +120,7 @@ html[data-photography="detail"] {
   .site {
     margin: 0;
     padding: 0;
+    height: 100dvh;
   }
 }
 photo-wall {
@@ -233,34 +234,35 @@ photo-viewer .photo-tools {
   -webkit-backdrop-filter: blur(16px);
   backdrop-filter: blur(16px);
   box-shadow: 0 2px 6px #0005;
+  transition: transform 0.32s var(--ease);
 }
-photo-viewer .photo-tools a {
-  display: grid;
-  place-items: center;
-  width: 40px;
-  height: 40px;
-  padding: 0;
-  border: none;
-  border-radius: 50%;
-  color: inherit;
-  background: none;
-  cursor: pointer;
-  text-decoration: none;
+photo-viewer md-icon-button,
+photo-viewer md-filled-tonal-icon-button {
+  --md-focus-ring-color: var(--primary);
+  --md-icon-button-hover-state-layer-color: #fff;
+  --md-icon-button-hover-state-layer-opacity: 0.08;
+  --md-icon-button-pressed-state-layer-color: #fff;
+  --md-icon-button-pressed-state-layer-opacity: 0.12;
 }
-photo-viewer .photo-tools a:first-child {
-  background: var(--tonal);
+photo-viewer md-icon-button {
+  --md-icon-button-icon-color: var(--ink);
+  --md-icon-button-hover-icon-color: var(--ink);
+  --md-icon-button-focus-icon-color: var(--ink);
+  --md-icon-button-pressed-icon-color: var(--ink);
 }
-photo-viewer .photo-tools a:hover {
-  background: #ffffff14;
-  filter: brightness(1.2);
+photo-viewer md-filled-tonal-icon-button {
+  --md-filled-tonal-icon-button-container-color: var(--tonal);
+  --md-filled-tonal-icon-button-icon-color: var(--ink);
+  --md-filled-tonal-icon-button-hover-icon-color: var(--ink);
+  --md-filled-tonal-icon-button-focus-icon-color: var(--ink);
+  --md-filled-tonal-icon-button-pressed-icon-color: var(--ink);
+  --md-filled-tonal-icon-button-hover-state-layer-color: #fff;
+  --md-filled-tonal-icon-button-hover-state-layer-opacity: 0.08;
+  --md-filled-tonal-icon-button-pressed-state-layer-color: #fff;
+  --md-filled-tonal-icon-button-pressed-state-layer-opacity: 0.12;
 }
-photo-viewer .photo-tools a:first-child:hover {
-  background: var(--tonal);
-}
-photo-viewer .photo-tools a:focus-visible,
-photo-viewer .toggle:focus-visible {
-  outline: 2px solid var(--primary);
-  outline-offset: 1px;
+photo-viewer .photo-tools > * {
+  flex: none;
 }
 photo-viewer .photo-info {
   position: absolute;
@@ -283,9 +285,11 @@ photo-viewer .photo-info {
     transform 0.32s var(--ease),
     height 0.32s var(--ease);
 }
-photo-viewer.preenter .photo-info,
-photo-viewer.leaving .photo-info {
+photo-viewer.preenter .photo-info {
   transform: translateY(calc(100% + var(--edge) + env(safe-area-inset-bottom) + 32px));
+}
+photo-viewer.preenter .photo-tools {
+  transform: translateY(calc(-100% - env(safe-area-inset-top) - 48px));
 }
 photo-viewer .intro {
   width: clamp(200px, 17vw, 240px);
@@ -335,18 +339,14 @@ photo-viewer .location svg {
 }
 photo-viewer .toggle {
   display: none;
-  place-items: center;
   width: 40px;
   height: 40px;
-  padding: 0;
-  border: none;
-  border-radius: 50%;
-  color: inherit;
-  background: none;
-  cursor: pointer;
-}
-photo-viewer .toggle:hover {
-  background: #ffffff14;
+  --md-icon-button-icon-color: var(--primary);
+  --md-icon-button-hover-icon-color: var(--primary);
+  --md-icon-button-focus-icon-color: var(--primary);
+  --md-icon-button-pressed-icon-color: var(--primary);
+  --md-icon-button-hover-state-layer-color: var(--primary);
+  --md-icon-button-pressed-state-layer-color: var(--primary);
 }
 photo-viewer .technical,
 photo-viewer .device {
@@ -497,8 +497,7 @@ photo-viewer.side .toggle {
     position: absolute;
     top: 21px;
     right: 12px;
-    display: grid;
-    color: var(--primary);
+    display: inline-flex;
   }
   photo-viewer.compact .toggle {
     top: 11px;
@@ -591,7 +590,7 @@ photo-viewer.side .toggle {
     animation: none !important;
   }
   photo-viewer.preenter .photo-info,
-  photo-viewer.leaving .photo-info {
+  photo-viewer.preenter .photo-tools {
     transform: none !important;
   }
 }
@@ -634,4 +633,85 @@ photo-viewer.side .toggle {
 [data-photography="detail"]::view-transition-old(photo-card),
 [data-photography="wall"]::view-transition-new(photo-card) {
   visibility: hidden;
+}
+
+/* Keep the detail chrome moving with the photo instead of fading inside the page snapshot. */
+::view-transition-group(photo-info) {
+  z-index: 4;
+}
+::view-transition-group(photo-tools) {
+  z-index: 5;
+}
+::view-transition-old(photo-info),
+::view-transition-new(photo-info),
+::view-transition-old(photo-tools),
+::view-transition-new(photo-tools),
+::view-transition-old(photo-appbar),
+::view-transition-new(photo-appbar) {
+  animation: none;
+}
+::view-transition-group(photo-appbar) {
+  z-index: 10;
+}
+@media (prefers-reduced-motion: no-preference) {
+  html[data-photo-transition="open"]::view-transition-group(photo-info) {
+    animation: photo-info-in 0.32s cubic-bezier(0.2, 0, 0, 1) both;
+  }
+  html[data-photo-transition="open"]::view-transition-group(photo-tools) {
+    animation: photo-tools-in 0.32s cubic-bezier(0.2, 0, 0, 1) both;
+  }
+  html[data-photo-transition="close"]::view-transition-old(photo-info) {
+    animation: photo-info-out 0.32s cubic-bezier(0.2, 0, 0, 1) both;
+  }
+  html[data-photo-transition="close"]::view-transition-old(photo-tools) {
+    animation: photo-tools-out 0.32s cubic-bezier(0.2, 0, 0, 1) both;
+  }
+  html[data-photo-transition="open"]::view-transition-old(photo-appbar) {
+    animation: photo-appbar-out 0.18s cubic-bezier(0.2, 0, 0, 1) both;
+  }
+  html[data-photo-transition="close"]::view-transition-new(photo-appbar) {
+    animation: photo-appbar-in 0.18s cubic-bezier(0.2, 0, 0, 1) both;
+  }
+}
+@keyframes photo-info-in {
+  from {
+    transform: translateY(calc(100% + 48px));
+  }
+}
+@keyframes photo-info-out {
+  to {
+    transform: translateY(calc(100% + 48px));
+  }
+}
+@keyframes photo-tools-in {
+  from {
+    transform: translateY(calc(-100% - 40px));
+  }
+}
+@keyframes photo-tools-out {
+  to {
+    transform: translateY(calc(-100% - 40px));
+  }
+}
+@keyframes photo-appbar-out {
+  to {
+    transform: translateY(-100%);
+    opacity: 0;
+  }
+}
+@keyframes photo-appbar-in {
+  from {
+    transform: translateY(-100%);
+    opacity: 0;
+  }
+}
+
+/* Switching between two details must not crossfade the whole page through the dark background. */
+html[data-photo-transition="switch"]::view-transition-old(site-page) {
+  animation: none !important;
+  opacity: 0 !important;
+}
+html[data-photo-transition="switch"]::view-transition-new(site-page) {
+  animation: none !important;
+  opacity: 1 !important;
 }

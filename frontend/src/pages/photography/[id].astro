@@ -30,10 +30,10 @@ const bare = !hasGear && !values.length;
       <img src={photo.view_url} width={photo.width} height={photo.height} alt={title(index)} draggable="false" />
     </div>
     <nav class="photo-tools" aria-label="浏览照片">
-      <a href="/photography" aria-label="返回照片墙" data-back data-astro-history="replace"><Icon name="arrowBack" /></a>
+      <md-filled-tonal-icon-button href="/photography" aria-label="返回照片墙" data-back data-astro-history="replace"><Icon name="arrowBack" /></md-filled-tonal-icon-button>
       {photos.length > 1 && <>
-        <a href={href(index - 1)} rel="prev" aria-label="上一张" data-astro-history="replace"><Icon name="previous" /></a>
-        <a href={href(index + 1)} rel="next" aria-label="下一张" data-astro-history="replace"><Icon name="next" /></a>
+        <md-icon-button href={href(index - 1)} rel="prev" aria-label="上一张" data-astro-history="replace"><Icon name="previous" /></md-icon-button>
+        <md-icon-button href={href(index + 1)} rel="next" aria-label="下一张" data-astro-history="replace"><Icon name="next" /></md-icon-button>
       </>}
     </nav>
     <aside class="photo-info" aria-label="照片信息">
@@ -49,9 +49,9 @@ const bare = !hasGear && !values.length;
           {location?.trim() && <span class="location"><Icon name="location" size={14} />{location}</span>}
         </div>
       </div>
-      <button class="toggle" type="button" aria-label="展开或收起信息" aria-expanded="false" aria-controls="photo-details">
+      <md-icon-button class="toggle" aria-label="展开或收起信息" aria-expanded="false" aria-controls="photo-details">
         <Icon name="expand" />
-      </button>
+      </md-icon-button>
       <div class="technical" id="photo-details">
         <div class="device">
           <span class="rule" aria-hidden="true" hidden={!hasGear}></span>

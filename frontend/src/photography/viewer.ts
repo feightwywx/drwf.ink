@@ -1,4 +1,6 @@
 import { navigate } from "astro:transitions/client";
+import "@material/web/iconbutton/filled-tonal-icon-button.js";
+import "@material/web/iconbutton/icon-button.js";
 
 const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
 
@@ -6,7 +8,6 @@ customElements.define(
   "photo-viewer",
   class extends HTMLElement {
     private listeners = new AbortController();
-    private leaveTimer?: number;
 
     connectedCallback() {
       this.listeners = new AbortController();
@@ -15,11 +16,11 @@ customElements.define(
       const image = stage.querySelector<HTMLImageElement>("img")!;
       const tools = this.querySelector<HTMLElement>(".photo-tools")!;
       const intro = this.querySelector<HTMLElement>(".intro")!;
-      const toggle = this.querySelector<HTMLButtonElement>(".toggle")!;
+      const toggle = this.querySelector<HTMLElement>(".toggle")!;
       const details = this.querySelector<HTMLElement>(".technical")!;
       const device = this.querySelector<HTMLElement>(".device")!;
       const values = this.querySelector<HTMLElement>(".values")!;
-      const back = this.querySelector<HTMLAnchorElement>("[data-back]")!;
+      const back = this.querySelector<HTMLElement>("[data-back]")!;
       const rules = device.querySelectorAll(".rule");
       const ratio = Number(image.getAttribute("width")) / Number(image.getAttribute("height"));
       const mobile = matchMedia("(width < 900px), (pointer: coarse) and (max-height: 500px)");
@@ -64,10 +65,10 @@ customElements.define(
         stage.classList.toggle("zoomed", on);
         image.style.transform = `translate(${tx}px, ${ty}px) scale(${s})`;
       };
-      const reset = () => {
+      const reset = (direct = false) => {
         zoom = 1;
         x = y = 0;
-        paint();
+        paint(direct);
       };
       const magnify = (amount: number, cx: number, cy: number, direct = false, moveX = 0, moveY = 0) => {
         const z = clamp(amount, 1, 8),
@@ -139,17 +140,9 @@ customElements.define(
       const leave = (then: () => void) => {
         if (leaving) return;
         leaving = true;
-        reset();
+        reset(true);
         tools.inert = true;
-        if (quiet.matches) {
-          then();
-          return;
-        }
-        this.classList.add("leaving");
-        this.leaveTimer = window.setTimeout(() => {
-          this.leaveTimer = undefined;
-          if (!signal.aborted) then();
-        }, 320);
+        then();
       };
 
       back.addEventListener(
@@ -157,6 +150,7 @@ customElements.define(
         (event) => {
           if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
           event.preventDefault();
+          event.stopPropagation();
           leave(() => {
             if (history.state?.fromWall) history.back();
             else void navigate("/photography", { history: "replace" });
@@ -167,16 +161,17 @@ customElements.define(
 
       const step = (forward: boolean) => {
         if (leaving) return;
-        this.querySelector<HTMLAnchorElement>(forward ? "[rel=next]" : "[rel=prev]")?.click();
+        this.querySelector<HTMLElement>(forward ? "[rel=next]" : "[rel=prev]")?.click();
       };
-      for (const link of this.querySelectorAll<HTMLAnchorElement>("a[rel]")) {
+      for (const link of this.querySelectorAll<HTMLElement>("[rel]")) {
         link.addEventListener(
           "click",
           (event) => {
             if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
             event.preventDefault();
+            event.stopPropagation();
             if (leaving) return;
-            void navigate(link.href, {
+            void navigate(link.getAttribute("href")!, {
               history: "replace",
               state: {
                 fromWall: history.state?.fromWall,
@@ -337,7 +332,6 @@ customElements.define(
 
     disconnectedCallback() {
       this.listeners.abort();
-      if (this.leaveTimer !== undefined) clearTimeout(this.leaveTimer);
     }
   },
 );
