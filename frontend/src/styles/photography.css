@@ -658,7 +658,7 @@ photo-viewer.side .toggle {
   z-index: 10;
 }
 @media (prefers-reduced-motion: no-preference) {
-  html[data-photo-transition="open"]::view-transition-group(photo-info) {
+  html[data-photo-transition="open"]::view-transition-new(photo-info) {
     animation: photo-info-in 0.32s cubic-bezier(0.2, 0, 0, 1) both;
   }
   html[data-photo-transition="open"]::view-transition-group(photo-tools) {
