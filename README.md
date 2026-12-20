@@ -59,8 +59,8 @@ preferred_style:
 
 ```yaml
 password:
-  pass: "0012"
-  hint: "四位数字"
+  pass: "42"
+  hint: "Answer to the Ultimate Question of Life, the Universe, and Everything"
 ```
 
 加锁文章会在列表隐藏摘要，文章页带有 `noindex` 标记。浏览器在本地比对并记住密码，再次访问时自动解锁。
