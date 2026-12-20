@@ -288,7 +288,11 @@ photo-viewer .photo-info {
 photo-viewer.preenter .photo-info {
   transform: translateY(calc(100% + var(--edge) + env(safe-area-inset-bottom) + 32px));
 }
-photo-viewer.preenter .photo-tools {
+photo-viewer .photo-tools:has(> :not(:defined)) {
+  visibility: hidden;
+}
+photo-viewer.preenter .photo-tools,
+photo-viewer .photo-tools:has(> :not(:defined)) {
   transform: translateY(calc(-100% - env(safe-area-inset-top) - 48px));
 }
 photo-viewer .intro {
