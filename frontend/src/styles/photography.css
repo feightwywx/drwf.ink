@@ -288,6 +288,9 @@ photo-viewer .photo-info {
 photo-viewer.preenter .photo-info {
   transform: translateY(calc(100% + var(--edge) + env(safe-area-inset-bottom) + 32px));
 }
+html[data-photo-transition="switch"] .photo-tools {
+  transition: none;
+}
 photo-viewer .photo-tools:has(> :not(:defined)) {
   visibility: hidden;
 }
